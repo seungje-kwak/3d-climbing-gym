@@ -21,7 +21,7 @@ const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
 
 // ── 장면 조립
 const materials = createMaterials(colors);
-materials.textures.plywood.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+materials.textures.panel.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 renderer.localClippingEnabled = true; // 섹션 보기에서 이웃 벽을 여유 폭까지만 자름
 const verts = resolveVertices(vertices);
 const target = new THREE.Vector3(...orientTarget);

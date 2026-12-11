@@ -1,7 +1,7 @@
 // 면(파셋) 목록 → 각진 벽면 지오메트리
 import * as THREE from 'three';
 
-const UV_SCALE = 1 / 1.6; // 합판 얼룩 텍스처 1장 = 1.6m
+const UV_SCALE = 1 / 1.6; // 벽판 텍스처(얼룩 + 티너트 구멍) 1장 = 1.6m
 const PLANAR_TOLERANCE = 0.02; // 2cm 넘게 평면에서 벗어나면 경고
 
 // onEdge 표기를 실제 좌표로 바꾼다

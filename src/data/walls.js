@@ -18,11 +18,13 @@
 // 모서리 위의 점: a → b 선분 위에서 높이가 y인 점 (이웃 면 사이 틈 방지)
 const onEdge = (a, b, y) => ({ onEdge: [a, b, y] });
 
+// 벽 색: 실제 암장 사진 기준 (베이지 합판 + 검정 패널). 참고 렌더의 주황 면 = 합판, 회색 면 = 검정 패널
+// 검정 패널은 같은 재질이지만, 면끼리 구분되도록 위치별로 밝기를 조금씩 다르게 둠
 export const colors = {
-  orange: '#e8892b', // 주황 합판 (추정)
-  gray: '#5e5f60', // 회색 구조 면
-  grayDark: '#3a3b3d', // 진회색 면
-  grayLight: '#77787a', // 케이브 안쪽 벽
+  plywood: '#eedcc4', // 베이지 합판 (조명을 받으면 사진 속 합판 밝기 #d2c3ad 정도로 보임)
+  panel: '#454548', // 검정 패널 (프로우 면, 케이브 위 오버행, 케이브 옆면)
+  panelDark: '#303033', // 검정 패널, 그늘진 면 (위쪽 삼각 면, 케이브 천장)
+  panelLight: '#58585c', // 검정 패널, 빛을 받는 면 (케이브 안쪽 벽)
   frame: '#6e6e6c', // 앞 프레임, 지붕
   matTop: '#2c2c2e', // 바닥 매트 윗면
   matSide: '#6e6e6c', // 바닥 매트 옆면
@@ -84,12 +86,12 @@ export const sections = [
     label: '컴피 3',
     tag: '컴피(3)',
     facets: [
-      { id: 'S3', v: ['K0', 'A_BL', 'K1'], color: 'grayDark' },
-      { id: 'A1', v: ['K1', 'A_TR', 'Q'], color: 'orange' },
-      { id: 'A2', v: ['K1', 'Q', 'A_BL'], color: 'orange' },
-      { id: 'A3', v: ['A_BL', 'Q', 'R'], color: 'orange' },
-      { id: 'G1', v: ['A_TR', 'R', 'Q'], color: 'gray' },
-      { id: 'SL', v: ['K0', 'LF0', 'LFT', 'K1'], color: 'orange' }, // 왼쪽 옆벽
+      { id: 'S3', v: ['K0', 'A_BL', 'K1'], color: 'panelDark' },
+      { id: 'A1', v: ['K1', 'A_TR', 'Q'], color: 'plywood' },
+      { id: 'A2', v: ['K1', 'Q', 'A_BL'], color: 'plywood' },
+      { id: 'A3', v: ['A_BL', 'Q', 'R'], color: 'plywood' },
+      { id: 'G1', v: ['A_TR', 'R', 'Q'], color: 'panel' },
+      { id: 'SL', v: ['K0', 'LF0', 'LFT', 'K1'], color: 'plywood' }, // 왼쪽 옆벽
       { id: 'FL', v: ['LF0', 'LO0', 'LOK', 'LOT', 'LFT'], color: 'frame' }, // 앞 프레임
       { id: 'SLO1', v: ['LO0', 'LB0', 'LOK'], color: 'frame' }, // 옆벽 바깥 마감
       { id: 'SLO2', v: ['LOK', 'LB0', 'LBT'], color: 'frame' },
@@ -106,8 +108,8 @@ export const sections = [
     label: '컴피 2',
     tag: '컴피(2)',
     facets: [
-      { id: 'G2', v: ['A_TR', 'B_TL', 'R'], color: 'grayDark' },
-      { id: 'B', v: ['R', 'B_BR', 'B_TR', 'B_TL'], color: 'orange' },
+      { id: 'G2', v: ['A_TR', 'B_TL', 'R'], color: 'panelDark' },
+      { id: 'B', v: ['R', 'B_BR', 'B_TR', 'B_TL'], color: 'plywood' },
     ],
     floor: [6.52, 10.13],
     roof: [4.1, 11.19],
@@ -119,22 +121,22 @@ export const sections = [
     label: '컴피 1',
     tag: '컴피(1)',
     facets: [
-      { id: 'M1', v: ['B_TR', 'C_TL', 'Lr'], color: 'gray' },
-      { id: 'M2', v: ['B_TR', 'Lr', 'Ll'], color: 'gray' },
-      { id: 'CV_T1', v: ['Ll', 'Lr', 'CV_TR'], color: 'grayDark' }, // 케이브 경사 천장 (립 → 안쪽 벽 위로 내려감)
-      { id: 'CV_T2', v: ['Ll', 'CV_TR', 'CV_TL'], color: 'grayDark' },
-      { id: 'CV_L1', v: ['B_BR', 'Ll', 'CV_TL'], color: 'gray' }, // 케이브 왼쪽 옆면
-      { id: 'CV_L2', v: ['B_BR', 'CV_TL', 'CV_BL'], color: 'gray' },
-      { id: 'CV_R1', v: ['C_BL', 'CV_BR', 'CV_TR'], color: 'gray' }, // 케이브 오른쪽 옆면
-      { id: 'CV_R2', v: ['C_BL', 'CV_TR', 'Lr'], color: 'gray' },
-      { id: 'CV_B', v: ['CV_BL', 'CV_BR', 'CV_TR', 'CV_TL'], color: 'grayLight' }, // 케이브 안쪽 벽
-      { id: 'C1', v: ['C_TL', 'C_TR', 'P'], color: 'orange' },
-      { id: 'C2', v: ['C_TL', 'P', 'C_BL'], color: 'orange' },
-      { id: 'C3', v: ['P', 'C_BR', 'C_BL'], color: 'orange' },
-      { id: 'SR1', v: ['C_BR', 'RF0', 'P'], color: 'orange' }, // 오른쪽 옆벽
-      { id: 'SR2', v: ['P', 'RF0', 'RFT'], color: 'orange' },
-      { id: 'SR3', v: ['P', 'RFT', 'C_TR'], color: 'orange' },
-      { id: 'SR4', v: ['C_TR', 'RFT', 'RT'], color: 'grayDark' },
+      { id: 'M1', v: ['B_TR', 'C_TL', 'Lr'], color: 'panel' },
+      { id: 'M2', v: ['B_TR', 'Lr', 'Ll'], color: 'panel' },
+      { id: 'CV_T1', v: ['Ll', 'Lr', 'CV_TR'], color: 'panelDark' }, // 케이브 경사 천장 (립 → 안쪽 벽 위로 내려감)
+      { id: 'CV_T2', v: ['Ll', 'CV_TR', 'CV_TL'], color: 'panelDark' },
+      { id: 'CV_L1', v: ['B_BR', 'Ll', 'CV_TL'], color: 'panel' }, // 케이브 왼쪽 옆면
+      { id: 'CV_L2', v: ['B_BR', 'CV_TL', 'CV_BL'], color: 'panel' },
+      { id: 'CV_R1', v: ['C_BL', 'CV_BR', 'CV_TR'], color: 'panel' }, // 케이브 오른쪽 옆면
+      { id: 'CV_R2', v: ['C_BL', 'CV_TR', 'Lr'], color: 'panel' },
+      { id: 'CV_B', v: ['CV_BL', 'CV_BR', 'CV_TR', 'CV_TL'], color: 'panelLight' }, // 케이브 안쪽 벽
+      { id: 'C1', v: ['C_TL', 'C_TR', 'P'], color: 'plywood' },
+      { id: 'C2', v: ['C_TL', 'P', 'C_BL'], color: 'plywood' },
+      { id: 'C3', v: ['P', 'C_BR', 'C_BL'], color: 'plywood' },
+      { id: 'SR1', v: ['C_BR', 'RF0', 'P'], color: 'plywood' }, // 오른쪽 옆벽
+      { id: 'SR2', v: ['P', 'RF0', 'RFT'], color: 'plywood' },
+      { id: 'SR3', v: ['P', 'RFT', 'C_TR'], color: 'plywood' },
+      { id: 'SR4', v: ['C_TR', 'RFT', 'RT'], color: 'panelDark' },
       { id: 'FR', v: ['RF0', 'RO0', 'ROT', 'RT', 'RFT'], color: 'frame' }, // 앞 프레임
       { id: 'SRO', v: ['RO0', 'RB0', 'RBT', 'ROT'], color: 'frame' }, // 옆벽 바깥 마감
     ],

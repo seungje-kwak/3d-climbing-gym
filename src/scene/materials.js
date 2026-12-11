@@ -8,22 +8,42 @@ function canvas(size) {
   return [c, c.getContext('2d')];
 }
 
-// 합판 얼룩: 밝은 회색 노이즈 (색은 재질 color가 곱해짐)
-function plywoodTexture() {
-  const size = 256;
+// 벽판 텍스처: 밝은 회색 얼룩 + 티너트 구멍(홀드 볼트 구멍) 격자. 1장 = 1.6m (facets.js UV_SCALE)
+// 색은 재질 color가 곱해지므로 합판(베이지)과 검정 패널이 같은 텍스처를 함께 씀
+function wallPanelTexture() {
+  const size = 512;
   const [c, g] = canvas(size);
   const rand = mulberry32(7);
-  g.fillStyle = '#f2f2f2';
+  g.fillStyle = '#f6f6f6';
   g.fillRect(0, 0, size, size);
-  for (let i = 0; i < 700; i++) {
+  // 얼룩: 가장자리에 걸친 것은 반대편에도 그려서 이음매 없이 반복되게
+  for (let i = 0; i < 900; i++) {
     const x = rand() * size;
     const y = rand() * size;
-    const r = 3 + rand() * 16;
-    const a = 0.015 + rand() * 0.03;
-    g.fillStyle = rand() > 0.5 ? `rgba(255,255,255,${a})` : `rgba(150,130,110,${a})`;
-    g.beginPath();
-    g.ellipse(x, y, r * 1.6, r, rand() * Math.PI, 0, Math.PI * 2);
-    g.fill();
+    const r = 5 + rand() * 30;
+    const a = 0.01 + rand() * 0.02;
+    const rot = rand() * Math.PI;
+    g.fillStyle = rand() > 0.5 ? `rgba(255,255,255,${a})` : `rgba(150,135,118,${a})`;
+    for (const dx of [-size, 0, size]) {
+      for (const dy of [-size, 0, size]) {
+        g.beginPath();
+        g.ellipse(x + dx, y + dy, r * 1.8, r, rot, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  }
+  // 티너트 구멍: 20cm 간격 격자 + 칸 가운데 (대각선 간격 약 14cm). 1.6m에 8칸이라 이음매 없이 반복
+  const cells = 8;
+  const step = size / cells;
+  g.fillStyle = 'rgba(20,18,16,0.85)';
+  for (let i = 0; i < cells; i++) {
+    for (let j = 0; j < cells; j++) {
+      for (const [ox, oy] of [[0.25, 0.25], [0.75, 0.75]]) {
+        g.beginPath();
+        g.arc((i + ox) * step, (j + oy) * step, 2.2, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -72,7 +92,7 @@ function glowTexture() {
 }
 
 export function createMaterials(colors) {
-  const plywood = plywoodTexture();
+  const panel = wallPanelTexture();
   const brick = brickTexture();
   const glow = glowTexture();
 
@@ -101,10 +121,10 @@ export function createMaterials(colors) {
     });
 
   const facets = {
-    orange: face(colors.orange, plywood),
-    gray: face(colors.gray),
-    grayDark: face(colors.grayDark),
-    grayLight: face(colors.grayLight),
+    plywood: face(colors.plywood, panel),
+    panel: face(colors.panel, panel),
+    panelDark: face(colors.panelDark, panel),
+    panelLight: face(colors.panelLight, panel),
     frame: face(colors.frame),
   };
 
@@ -116,7 +136,7 @@ export function createMaterials(colors) {
     brick: new THREE.MeshBasicMaterial({ map: brick, color: '#9a9a9a' }),
     ground: new THREE.MeshLambertMaterial({ color: '#202020' }),
     glow: new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
-    textures: { plywood, brick, glow },
+    textures: { panel, brick, glow },
     clip,
     colors,
   };
