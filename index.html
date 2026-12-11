@@ -3,68 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>픽스볼더 아라점 3D (비공식)</title>
-    <meta name="description" content="제주 픽스볼더 아라점을 공개 자료와 추정값으로 재현한 비공식 3D 볼더링장" />
+    <title>픽스볼더 아라점 1층 컴피 벽 (비공식)</title>
+    <meta name="description" content="픽스볼더 아라점 1층 컴피 벽의 기본 형태를 참고 이미지로 추정해 만든 비공식 3D 보기" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <canvas id="scene"></canvas>
+    <canvas id="scene" aria-label="컴피 벽 3D 화면"></canvas>
 
-    <header class="titlecard">
-      <div class="eyebrow">비공식 팬 메이드 · 3D 재현</div>
-      <h1>픽스볼더 아라점</h1>
-      <p class="sub">제주시 중앙로 758 · 1·2층 · 약 150평</p>
+    <header class="title">
+      <h1>픽스볼더 아라점 · 1층 컴피 벽</h1>
+      <p>비공식 팬 메이드 · 치수는 참고 이미지에서 잰 추정값</p>
     </header>
 
-    <aside id="panel" class="panel">
-      <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="walls" role="tab">벽 · 문제</button>
-        <button class="tab" data-tab="info" role="tab">정보 · 출처</button>
-        <button id="panelToggle" class="icon-btn" aria-label="패널 접기">‹</button>
-      </nav>
-      <section class="tab-body" data-body="walls">
-        <div class="block">
-          <div class="label">난이도 필터</div>
-          <div id="gradeChips" class="chips"></div>
-        </div>
-        <div id="wallList"></div>
-      </section>
-      <section class="tab-body hidden" data-body="info">
-        <div id="infoBody"></div>
-      </section>
-    </aside>
+    <div id="labels" class="labels"></div>
 
-    <div class="toolbar">
-      <div class="seg" id="floorSeg">
-        <button data-floor="1F" class="active">1F</button>
-        <button data-floor="2F">2F</button>
-        <button data-floor="all">전체</button>
-      </div>
-      <div class="seg" id="modeSeg">
-        <button data-mode="orbit" class="active">둘러보기</button>
-        <button data-mode="walk" id="walkBtn">걷기</button>
-      </div>
-      <button id="qualityBtn" class="pill" title="그래픽 품질">고품질</button>
+    <div id="sectionBar" class="section-bar hidden">
+      <span id="sectionName" class="section-name"></span>
+      <button id="resetBtn" type="button" class="pill">시점 초기화</button>
     </div>
 
-    <div id="problemCard" class="card hidden"></div>
-    <div id="tooltip" class="tooltip hidden"></div>
-    <div id="crosshair" class="hidden"></div>
-    <div id="walkHelp" class="walk-help hidden">
-      <b>걷기 모드</b> · WASD/방향키 이동 · Shift 달리기 · 마우스 시점 · 클릭으로 홀드 선택 · Esc 일시정지
-    </div>
-    <div id="walkResume" class="overlay hidden">
-      <div class="overlay-box">
-        <p>화면을 클릭하면 걷기를 계속합니다</p>
-        <button id="walkExit" class="pill">둘러보기로 돌아가기</button>
-      </div>
-    </div>
-    <div id="loading" class="overlay">
-      <div class="overlay-box">
-        <div class="spinner"></div>
-        <p>암장 짓는 중…</p>
-      </div>
-    </div>
+    <p id="hint" class="hint hidden">드래그로 돌려 보기 · 휠·핀치로 확대 · 더블클릭으로 처음 시점</p>
+
+    <nav id="viewBar" class="view-bar" aria-label="화면 선택"></nav>
+
+    <div id="loading" class="loading">벽 세우는 중…</div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
