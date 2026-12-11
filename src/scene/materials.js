@@ -76,6 +76,17 @@ export function createMaterials(colors) {
   const brick = brickTexture();
   const glow = glowTexture();
 
+  // 섹션 보기에서 벽을 x 범위 [left, right] 밖은 잘라 내는 평면 2장 (전체 보기에서는 아주 멀리 둠)
+  // 평면 수가 늘 2장이라 뷰를 바꿔도 셰이더를 다시 만들지 않는다
+  const FAR = 1e6;
+  const clipPlanes = [new THREE.Plane(new THREE.Vector3(1, 0, 0), FAR), new THREE.Plane(new THREE.Vector3(-1, 0, 0), FAR)];
+  const clip = {
+    set([left, right] = [-Infinity, Infinity]) {
+      clipPlanes[0].constant = Number.isFinite(left) ? -left : FAR;
+      clipPlanes[1].constant = Number.isFinite(right) ? right : FAR;
+    },
+  };
+
   // 면 재질: 플랫 셰이딩, 양면, 접힘선이 위에 보이도록 면을 살짝 뒤로 밀어 둠
   const face = (color, map) =>
     new THREE.MeshLambertMaterial({
@@ -86,6 +97,7 @@ export function createMaterials(colors) {
       polygonOffset: true,
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 1,
+      clippingPlanes: clipPlanes,
     });
 
   const facets = {
@@ -98,13 +110,14 @@ export function createMaterials(colors) {
 
   return {
     facets,
-    line: new THREE.LineBasicMaterial({ color: colors.line, transparent: true, opacity: 0.35 }),
+    line: new THREE.LineBasicMaterial({ color: colors.line, transparent: true, opacity: 0.35, clippingPlanes: clipPlanes }),
     roof: new THREE.MeshLambertMaterial({ color: colors.frame, emissive: '#262626', flatShading: true }), // 아랫면이 새까맣지 않게
     mat: new THREE.MeshLambertMaterial({ vertexColors: true }), // 바닥 매트: 윗면·옆면 색은 정점 색으로
     brick: new THREE.MeshBasicMaterial({ map: brick, color: '#9a9a9a' }),
     ground: new THREE.MeshLambertMaterial({ color: '#202020' }),
     glow: new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
     textures: { plywood, brick, glow },
+    clip,
     colors,
   };
 }

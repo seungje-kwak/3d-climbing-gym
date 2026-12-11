@@ -170,5 +170,6 @@ export const cameras = {
     azimuthRange: 30, // 좌우 ±30°
     polarRange: 10, // 위아래 ±10°
     zoom: [0.6, 1.15], // 기본 거리의 배수
+    sideRoom: 2.0, // 선택한 섹션 좌우로 이웃 벽·바닥·지붕을 더 보여 줄 폭 (m)
   },
 };

@@ -1,4 +1,4 @@
-// 무대 요소: 섹션별 바닥 매트·지붕 판, 공용 배경(벽돌 벽, 바깥 바닥, 조명 기구), 조명
+// 무대 요소: 바닥 매트·지붕 판, 공용 배경(벽돌 벽, 바깥 바닥, 조명 기구), 조명
 import * as THREE from 'three';
 
 // 바닥 매트 한 조각 (윗면 진회색, 앞면·양 끝면 밝은 회색). 재질 하나 + 정점 색 → draw call 1번
@@ -27,39 +27,40 @@ function floorPiece([x0, x1], f, materials) {
   return new THREE.Mesh(geo, materials.mat);
 }
 
-// 지붕 판 한 조각. chamfer = { x, y }가 있으면 x부터 왼쪽 끝까지 윗면이 y까지 비스듬히 낮아짐
+// 지붕 판 한 조각. chamfer = { x, x0, y }가 있으면 x에서 왼쪽 끝 x0까지 윗면이 y까지 비스듬히 낮아짐
+// (조각이 경사 중간에서 시작해도 그 자리 높이에서 이어지게)
 function roofPiece([x0, x1], r, chamfer, material) {
+  const topAt = (x) =>
+    !chamfer || x >= chamfer.x ? r.y1 : r.y1 + ((chamfer.y - r.y1) * (chamfer.x - x)) / (chamfer.x - chamfer.x0);
   const shape = new THREE.Shape();
   shape.moveTo(x0, r.y0);
   shape.lineTo(x1, r.y0);
-  shape.lineTo(x1, r.y1);
-  if (chamfer && chamfer.x < x1) shape.lineTo(chamfer.x, r.y1);
-  shape.lineTo(x0, chamfer ? chamfer.y : r.y1);
+  shape.lineTo(x1, topAt(x1));
+  if (chamfer && chamfer.x > x0 && chamfer.x < x1) shape.lineTo(chamfer.x, r.y1);
+  shape.lineTo(x0, topAt(x0));
   shape.closePath();
   const geo = new THREE.ExtrudeGeometry(shape, { depth: r.z1 - r.z0, bevelEnabled: false });
   geo.translate(0, 0, r.z0);
   return new THREE.Mesh(geo, material);
 }
 
-// 섹션 그룹에 들어갈 바닥·지붕 (섹션 보기용)
-export function buildSectionStage(section, stage, materials) {
-  const group = new THREE.Group();
-  group.name = `${section.id}-stage`;
-  const chamfer = section.roofChamfer && { x: section.roof[1], y: section.roofChamfer };
-  group.add(floorPiece(section.floor, stage.floor, materials));
-  group.add(roofPiece(section.roof, stage.roof, chamfer, materials.roof));
-  return group;
+// 구조물 전체의 바닥·지붕 x 범위와 왼쪽 끝 지붕 경사
+export function stageSpan(sections) {
+  const span = (key) => [Math.min(...sections.map((s) => s[key][0])), Math.max(...sections.map((s) => s[key][1]))];
+  const roof = span('roof');
+  const left = sections.find((s) => s.roofChamfer);
+  return { floor: span('floor'), roof, chamfer: left && { x: left.roof[1], x0: roof[0], y: left.roofChamfer } };
 }
 
-// 전체 보기용 이음매 없는 바닥·지붕 (섹션 조각을 이어 붙이면 경계에 가는 선이 보여서 따로 만듦)
-export function buildOverviewStage(sections, stage, materials) {
+// x 범위 [x0, x1] 안의 바닥·지붕 한 덩어리. 구조물 끝을 넘는 쪽은 구조물 끝까지만.
+// 전체 보기는 범위 제한 없이 한 번, 섹션 보기는 섹션 + 좌우 여유 폭으로 섹션마다 하나씩 만든다
+// (조각을 이어 붙이면 경계에 가는 선이 보여서 늘 통짜로 만듦)
+export function buildStage(name, [x0, x1], span, stage, materials) {
   const group = new THREE.Group();
-  group.name = 'overview-stage';
-  const span = (key) => [Math.min(...sections.map((s) => s[key][0])), Math.max(...sections.map((s) => s[key][1]))];
-  const left = sections.find((s) => s.roofChamfer);
-  const chamfer = left && { x: left.roof[1], y: left.roofChamfer };
-  group.add(floorPiece(span('floor'), stage.floor, materials));
-  group.add(roofPiece(span('roof'), stage.roof, chamfer, materials.roof));
+  group.name = name;
+  const cut = ([a, b]) => [Math.max(a, x0), Math.min(b, x1)];
+  group.add(floorPiece(cut(span.floor), stage.floor, materials));
+  group.add(roofPiece(cut(span.roof), stage.roof, span.chamfer, materials.roof));
   return group;
 }
 

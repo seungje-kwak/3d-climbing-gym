@@ -1,4 +1,4 @@
-// 뷰 전환: 전체 보기(고정 카메라) / 섹션 보기(선택한 컴피만, 좁은 범위 회전)
+// 뷰 전환: 전체 보기(고정 카메라) / 섹션 보기(선택한 컴피 + 좌우 여유 폭, 좁은 범위 회전)
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -24,7 +24,7 @@ function boxCorners(box) {
   return out;
 }
 
-export function createViews({ camera, canvas, sections, overviewStage, overviewPoints, config, onChange }) {
+export function createViews({ camera, canvas, sections, overviewStage, overviewPoints, clip, config, onChange }) {
   const controls = new OrbitControls(camera, canvas);
   controls.enabled = false;
   controls.enablePan = false;
@@ -124,15 +124,17 @@ export function createViews({ camera, canvas, sections, overviewStage, overviewP
 
   function apply() {
     clearInertia();
-    const overview = current === 'overview';
-    // 섹션 보기에서는 그 섹션 그룹만 그림. 바닥·지붕은 전체 보기용 통짜 / 섹션 조각 중 하나만
+    const focus = sections.find((s) => s.id === current); // 전체 보기면 undefined
+    // 섹션 보기: 선택한 섹션의 범위(섹션 + 좌우 여유 폭) 안의 벽만 남기고 자름.
+    // 범위에 조금도 걸치지 않는 섹션은 아예 그리지 않음. 바닥·지붕은 그 범위로 만든 통짜 한 덩어리.
+    clip.set(focus?.range);
     for (const s of sections) {
-      s.group.visible = overview || current === s.id;
-      s.sectionStage.visible = !overview;
+      s.group.visible = !focus || (s.extent[1] > focus.range[0] && s.extent[0] < focus.range[1]);
+      s.sectionStage.visible = s === focus;
     }
-    overviewStage.visible = overview;
-    if (current === 'overview') setupOverview();
-    else setupSection(sections.find((s) => s.id === current));
+    overviewStage.visible = !focus;
+    if (focus) setupSection(focus);
+    else setupOverview();
   }
 
   return {

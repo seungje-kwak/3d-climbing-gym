@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { colors, vertices, sections as sectionData, orientTarget, stage, cameras } from './data/walls.js';
 import { createMaterials } from './scene/materials.js';
 import { resolveVertices, buildFacets } from './scene/facets.js';
-import { buildSectionStage, buildOverviewStage, buildBackdrop, buildLights } from './scene/stage.js';
+import { stageSpan, buildStage, buildBackdrop, buildLights } from './scene/stage.js';
 import { createViews } from './views.js';
 import { initUI, viewFromHash } from './ui.js';
 
@@ -22,30 +22,54 @@ const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
 // ── 장면 조립
 const materials = createMaterials(colors);
 materials.textures.plywood.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+renderer.localClippingEnabled = true; // 섹션 보기에서 이웃 벽을 여유 폭까지만 자름
 const verts = resolveVertices(vertices);
 const target = new THREE.Vector3(...orientTarget);
+const span = stageSpan(sectionData);
 const overviewPoints = [];
+const { floor: fl, roof: rf } = stage;
 
-const sections = sectionData.map((data) => {
+// 섹션이 차지하는 x 범위: 벽 면 정점 + 그 섹션 몫의 바닥·지붕
+const extentOf = (data) => {
+  const xs = [...data.facets.flatMap((f) => f.v.map((id) => verts[id].x)), ...data.floor, ...data.roof];
+  return [Math.min(...xs), Math.max(...xs)];
+};
+const extents = sectionData.map(extentOf);
+const whole = [Math.min(...extents.map((e) => e[0])), Math.max(...extents.map((e) => e[1]))];
+
+const sections = sectionData.map((data, i) => {
   const group = new THREE.Group();
   group.name = data.id;
   group.add(buildFacets(data, verts, materials, target));
-  const sectionStage = buildSectionStage(data, stage, materials);
-  group.add(sectionStage);
   scene.add(group);
 
-  // 섹션 보기 카메라 맞춤용 박스: 벽 면 + 그 섹션의 바닥·지붕 (무대 한 칸이 통째로 보이게)
-  const fitBox = new THREE.Box3().setFromObject(group);
-  overviewPoints.push(...data.facets.flatMap((f) => f.v.map((id) => verts[id])));
+  // 섹션 보기 범위: 섹션 좌우로 sideRoom만큼 이웃 벽·바닥·지붕을 더 보여 줌 (구조물 끝 쪽은 제한 없음)
+  const extent = extents[i];
+  const room = cameras.section.sideRoom;
+  const range = [
+    extent[0] - room <= whole[0] ? -Infinity : extent[0] - room,
+    extent[1] + room >= whole[1] ? Infinity : extent[1] + room,
+  ];
+  const sectionStage = buildStage(`${data.id}-stage`, range, span, stage, materials);
+  sectionStage.visible = false;
+  scene.add(sectionStage);
 
-  // 전체 보기 맞춤용: 바닥·지붕 앞 모서리
-  const { floor: fl, roof: rf } = stage;
+  // 섹션 보기 카메라 맞춤용 박스: 벽 면 + 그 섹션 몫의 바닥·지붕 + 여유 폭의 절반
+  // (세로로 긴 휴대폰 화면에서도 이웃 공간이 양옆에 조금 보이고, 나머지 절반은 돌려 보면 나옴)
+  const fitBox = new THREE.Box3().setFromObject(group);
+  fitBox.expandByPoint(new THREE.Vector3(data.floor[0], fl.y0, fl.z0)).expandByPoint(new THREE.Vector3(data.floor[1], fl.y1, fl.z1));
+  fitBox.expandByPoint(new THREE.Vector3(data.roof[0], rf.y0, rf.z0)).expandByPoint(new THREE.Vector3(data.roof[1], rf.y1, rf.z1));
+  if (Number.isFinite(range[0])) fitBox.min.x -= room / 2;
+  if (Number.isFinite(range[1])) fitBox.max.x += room / 2;
+
+  // 전체 보기 맞춤용: 벽 면 정점 + 바닥·지붕 앞 모서리
+  overviewPoints.push(...data.facets.flatMap((f) => f.v.map((id) => verts[id])));
   for (const x of data.floor) overviewPoints.push(new THREE.Vector3(x, fl.y0, fl.z1));
   for (const x of data.roof) overviewPoints.push(new THREE.Vector3(x, rf.y1, rf.z1), new THREE.Vector3(x, rf.y0, rf.z1));
 
-  return { ...data, group, sectionStage, fitBox, targetZ: 0.5 };
+  return { ...data, group, sectionStage, fitBox, extent, range, targetZ: 0.5 };
 });
-const overviewStage = buildOverviewStage(sectionData, stage, materials);
+const overviewStage = buildStage('overview-stage', [-Infinity, Infinity], span, stage, materials);
 scene.add(overviewStage);
 scene.add(buildBackdrop(stage, materials));
 scene.add(buildLights());
@@ -63,7 +87,7 @@ function requestRender() {
   });
 }
 
-const views = createViews({ camera, canvas, sections, overviewStage, overviewPoints, config: cameras, onChange: requestRender });
+const views = createViews({ camera, canvas, sections, overviewStage, overviewPoints, clip: materials.clip, config: cameras, onChange: requestRender });
 const ui = initUI({
   sections,
   onReset: () => {
