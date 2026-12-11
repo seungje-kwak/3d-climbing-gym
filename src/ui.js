@@ -72,6 +72,20 @@ export function initUI({ sections, onReset }) {
       hint.classList.toggle('hidden', isOverview);
       if (!isOverview) sectionName.textContent = sections.find((s) => s.id === viewId).label;
     },
+    // 3D 화면을 가리는 위·아래 UI 높이 (CSS px). 섹션 보기 카메라가 이 사이에 벽을 담음
+    insets() {
+      const H = innerHeight;
+      let top = 0;
+      let bottom = 0;
+      for (const el of [$('header.title'), sectionBar, hint, viewBar]) {
+        if (!el || el.classList.contains('hidden')) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.height) continue;
+        if ((r.top + r.bottom) / 2 < H / 2) top = Math.max(top, r.bottom);
+        else bottom = Math.max(bottom, H - r.top);
+      }
+      return { top, bottom };
+    },
     placeLabels(rects) {
       for (const r of rects) {
         const el = tagEls[r.id];

@@ -5,26 +5,27 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const DEG = Math.PI / 180;
 export const VIEW_IDS = ['overview', 'comp-1', 'comp-2', 'comp-3'];
 
-// 카메라 위치에서 본 점들이 화면(여백 포함) 안에 모두 들어오는지
-function fitsInView(camera, points, margin) {
+// 카메라에서 본 점들의 화면 범위 (NDC). points는 가로·세로 모두, pointsY는 세로만 따짐
+function projectedExtent(camera, points, pointsY) {
   camera.updateMatrixWorld();
-  const limit = 1 - margin * 2;
   const v = new THREE.Vector3();
-  for (const p of points) {
-    v.copy(p).project(camera);
-    if (v.z > 1 || Math.abs(v.x) > limit || Math.abs(v.y) > limit) return false;
+  const e = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, behind: false };
+  for (const [list, withX] of [[points, true], [pointsY, false]]) {
+    for (const p of list) {
+      v.copy(p).project(camera);
+      if (v.z > 1) e.behind = true;
+      if (withX) {
+        e.x0 = Math.min(e.x0, v.x);
+        e.x1 = Math.max(e.x1, v.x);
+      }
+      e.y0 = Math.min(e.y0, v.y);
+      e.y1 = Math.max(e.y1, v.y);
+    }
   }
-  return true;
+  return e;
 }
 
-function boxCorners(box) {
-  const { min, max } = box;
-  const out = [];
-  for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) out.push(new THREE.Vector3(x, y, z));
-  return out;
-}
-
-export function createViews({ camera, canvas, sections, overviewStage, overviewPoints, clip, config, onChange }) {
+export function createViews({ camera, canvas, sections, overviewStage, overviewPoints, clip, getInsets, config, onChange }) {
   const controls = new OrbitControls(camera, canvas);
   controls.enabled = false;
   controls.enablePan = false;
@@ -75,18 +76,25 @@ export function createViews({ camera, canvas, sections, overviewStage, overviewP
     controls.enabled = false;
   }
 
-  // ── 섹션 보기: 섹션의 바운딩 박스를 정면(또는 15° 돌린 각도)에서 화면에 꽉 차게
+  // ── 섹션 보기: 섹션마다 정한 범위(view.frame → fitPoints: 벽 면, fitPointsY: 지붕 앞 윗모서리 ~ 바닥 앞 아랫모서리)를
+  // 위·아래 UI(제목, 버튼 바)를 뺀 화면 한가운데에 꽉 차게 담음. 화면이 그보다 넓으면 양옆 이웃 벽이 조금 더 보임.
+  // 화각을 좁게(약 32°) 하고 멀리서 잡아서, 가까이서 넓게 잡을 때처럼 지붕·바닥이 부채꼴로 벌어지지 않게 함
   function setupSection(section) {
     const cfg = config.section;
+    const { width: W, height: H } = size;
+    const { top = 0, bottom = 0 } = getInsets?.() ?? {};
     camera.clearViewOffset();
     camera.fov = cfg.fov;
-    camera.aspect = size.width / size.height;
+    camera.aspect = W / H;
     camera.updateProjectionMatrix();
 
-    const box = section.fitBox;
-    const target = new THREE.Vector3((box.min.x + box.max.x) / 2, cfg.targetHeight, section.targetZ);
+    // 담을 수 있는 화면 크기 (NDC 단위): 위·아래 UI 높이를 빼고, 사방으로 margin만큼 안쪽
+    const m = cfg.margin * 2;
+    const availW = 2 - 2 * m;
+    const availH = 2 - (2 * (top + bottom)) / H - 2 * m;
+
+    const target = new THREE.Vector3(section.centerX, cfg.targetHeight, section.targetZ);
     const azimuth = (section.view.azimuth ?? 0) * DEG;
-    const corners = boxCorners(box);
 
     const placeAt = (dist) => {
       const cosPolar = THREE.MathUtils.clamp((cfg.eyeHeight - cfg.targetHeight) / dist, -1, 1);
@@ -98,16 +106,31 @@ export function createViews({ camera, canvas, sections, overviewStage, overviewP
       );
       camera.lookAt(target);
     };
+    const extentAt = (dist) => {
+      placeAt(dist);
+      return projectedExtent(camera, section.fitPoints, section.fitPointsY);
+    };
 
-    // 모든 모서리가 들어오는 가장 가까운 거리를 이분 탐색
-    let lo = 1, hi = 200;
+    // 범위가 담을 수 있는 크기 안에 들어오는 가장 가까운 거리를 이분 탐색
+    let lo = 1, hi = 300;
     for (let i = 0; i < 40; i++) {
       const mid = (lo + hi) / 2;
-      placeAt(mid);
-      if (fitsInView(camera, corners, cfg.margin)) hi = mid; else lo = mid;
+      const e = extentAt(mid);
+      if (!e.behind && e.x1 - e.x0 <= availW && e.y1 - e.y0 <= availH) hi = mid;
+      else lo = mid;
     }
     const dist = hi;
-    placeAt(dist);
+    const e = extentAt(dist);
+
+    // 렌즈 이동: 범위의 가운데가 UI를 뺀 영역의 가운데에 오도록 화면을 평행 이동 (원근은 그대로)
+    const ox = (-(e.x0 + e.x1) / 2) * (W / 2); // 화면 px, 오른쪽 +
+    const oy = ((e.y0 + e.y1) / 2 - (bottom - top) / H) * (H / 2); // 화면 px, 아래쪽 +
+    const fullW = W + 2 * Math.abs(ox);
+    const fullH = H + 2 * Math.abs(oy);
+    camera.fov = (2 * Math.atan((Math.tan((cfg.fov * DEG) / 2) * fullH) / H)) / DEG;
+    camera.aspect = fullW / fullH;
+    camera.setViewOffset(fullW, fullH, Math.abs(ox) - ox, Math.abs(oy) - oy, W, H);
+    camera.updateProjectionMatrix();
 
     const polar = Math.acos(THREE.MathUtils.clamp((cfg.eyeHeight - cfg.targetHeight) / dist, -1, 1));
     controls.target.copy(target);

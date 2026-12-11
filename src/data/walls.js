@@ -101,7 +101,9 @@ export const sections = [
     roof: [-1.2, 4.1], // 지붕 x 범위 (오른쪽 끝 = A_TR)
     roofChamfer: 4.75, // 왼쪽 끝 지붕 앞면 높이 (x = 4.1부터 비스듬히 깎음)
     labelRect: { from: [-0.9, 4.45, 1.2], to: [4.1, 3.25, 1.2] },
-    view: { azimuth: 15 }, // 옆벽이 보이도록 오른쪽에서 15° 돌려 봄
+    // 옆벽이 보이도록 오른쪽에서 15° 돌려 봄. frame: 기본 화면에 담을 벽의 x 범위 (사용자가 정한 범위)
+    // 왼쪽은 구조물 끝까지, 오른쪽은 프로우 꼭대기(A_TR)를 조금 지난 곳까지
+    view: { azimuth: 15, frame: { right: 4.3 } },
   },
   {
     id: 'comp-2',
@@ -114,7 +116,8 @@ export const sections = [
     floor: [6.52, 10.13],
     roof: [4.1, 11.19],
     labelRect: { from: [4.1, 4.45, 1.2], to: [11.19, 3.25, 1.2] },
-    view: { azimuth: 0 },
+    // 컴피 3 합판 면이 끝나는 곳(Q)부터 패널 B 오른쪽 모서리를 조금 지난 곳까지
+    view: { azimuth: 0, frame: { left: 3.3, right: 11.35 } },
   },
   {
     id: 'comp-1',
@@ -143,7 +146,8 @@ export const sections = [
     floor: [10.13, 18.0],
     roof: [11.19, 19.7],
     labelRect: { from: [11.19, 4.45, 1.2], to: [18.6, 3.25, 1.2] },
-    view: { azimuth: -15 }, // 옆벽이 보이도록 왼쪽에서 15° 돌려 봄
+    // 옆벽이 보이도록 왼쪽에서 15° 돌려 봄. 패널 B 오른쪽 아래(B_BR) 조금 왼쪽부터 구조물 끝까지
+    view: { azimuth: -15, frame: { left: 9.9 } },
   },
 ];
 
@@ -165,13 +169,13 @@ export const cameras = {
   overview: { position: [7.73, 4.2, 19.0], margin: 0.05 },
   // 섹션 보기 기본값과 조작 범위
   section: {
-    fov: 50,
+    fov: 32, // 좁은 화각으로 멀리서 잡아 원근 왜곡을 줄임 (보낸 화면 캡처와 비슷한 원근)
     eyeHeight: 1.6, // 매트 위에 선 사람 눈높이
     targetHeight: 2.2,
-    margin: 0.08,
+    margin: 0.03, // 기본 화면 가장자리 여백 (화면 크기 대비)
     azimuthRange: 30, // 좌우 ±30°
     polarRange: 10, // 위아래 ±10°
-    zoom: [0.6, 1.15], // 기본 거리의 배수
+    zoom: [0.6, 1.0], // 기본 거리의 배수 (기본 화면보다 멀리는 못 감)
     sideRoom: 2.0, // 선택한 섹션 좌우로 이웃 벽·바닥·지붕을 더 보여 줄 폭 (m)
   },
 };

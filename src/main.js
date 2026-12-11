@@ -54,20 +54,31 @@ const sections = sectionData.map((data, i) => {
   sectionStage.visible = false;
   scene.add(sectionStage);
 
-  // 섹션 보기 카메라 맞춤용 박스: 벽 면 + 그 섹션 몫의 바닥·지붕 + 여유 폭의 절반
-  // (세로로 긴 휴대폰 화면에서도 이웃 공간이 양옆에 조금 보이고, 나머지 절반은 돌려 보면 나옴)
-  const fitBox = new THREE.Box3().setFromObject(group);
-  fitBox.expandByPoint(new THREE.Vector3(data.floor[0], fl.y0, fl.z0)).expandByPoint(new THREE.Vector3(data.floor[1], fl.y1, fl.z1));
-  fitBox.expandByPoint(new THREE.Vector3(data.roof[0], rf.y0, rf.z0)).expandByPoint(new THREE.Vector3(data.roof[1], rf.y1, rf.z1));
-  if (Number.isFinite(range[0])) fitBox.min.x -= room / 2;
-  if (Number.isFinite(range[1])) fitBox.max.x += room / 2;
+  // 섹션 보기 기본 화면에 담을 점들 (view.frame: 왼쪽·오른쪽 끝 x, 없으면 구조물 끝까지)
+  //  - fitPoints (가로·세로): frame 안에 있는 그 섹션의 벽 면 정점 + frame 경계선의 뒤 벽 위·아래 점
+  //  - fitPointsY (세로만): frame 양 끝과 가운데의 지붕 앞 윗모서리, 바닥 매트 앞 아랫모서리
+  const { left = -Infinity, right = Infinity } = data.view.frame ?? {};
+  const facetPoints = [...new Set(data.facets.flatMap((f) => f.v))].map((id) => verts[id]);
+  const wallTop = Math.max(...facetPoints.map((p) => p.y));
+  const fitPoints = facetPoints.filter((p) => p.x >= left - 1e-6 && p.x <= right + 1e-6).map((p) => p.clone());
+  for (const x of [left, right]) {
+    if (Number.isFinite(x)) fitPoints.push(new THREE.Vector3(x, 0, 0), new THREE.Vector3(x, wallTop, 1.2)); // 뒤 벽 윗모서리 z ≈ 0.9~1.5
+  }
+  const xs = fitPoints.map((p) => p.x);
+  const [xMin, xMax] = [Math.min(...xs), Math.max(...xs)];
+  const centerX = (xMin + xMax) / 2;
+  const clampTo = ([a, b], x) => Math.min(b, Math.max(a, x));
+  const fitPointsY = [xMin, centerX, xMax].flatMap((x) => [
+    new THREE.Vector3(clampTo(span.roof, x), rf.y1, rf.z1),
+    new THREE.Vector3(clampTo(span.floor, x), fl.y0, fl.z1),
+  ]);
 
   // 전체 보기 맞춤용: 벽 면 정점 + 바닥·지붕 앞 모서리
   overviewPoints.push(...data.facets.flatMap((f) => f.v.map((id) => verts[id])));
   for (const x of data.floor) overviewPoints.push(new THREE.Vector3(x, fl.y0, fl.z1));
   for (const x of data.roof) overviewPoints.push(new THREE.Vector3(x, rf.y1, rf.z1), new THREE.Vector3(x, rf.y0, rf.z1));
 
-  return { ...data, group, sectionStage, fitBox, extent, range, targetZ: 0.5 };
+  return { ...data, group, sectionStage, fitPoints, fitPointsY, centerX, extent, range, targetZ: 0.5 };
 });
 const overviewStage = buildStage('overview-stage', [-Infinity, Infinity], span, stage, materials);
 scene.add(overviewStage);
@@ -87,7 +98,17 @@ function requestRender() {
   });
 }
 
-const views = createViews({ camera, canvas, sections, overviewStage, overviewPoints, clip: materials.clip, config: cameras, onChange: requestRender });
+const views = createViews({
+  camera,
+  canvas,
+  sections,
+  overviewStage,
+  overviewPoints,
+  clip: materials.clip,
+  getInsets: () => ui.insets(), // 섹션 보기 카메라가 위·아래 UI를 피해 벽을 맞추도록
+  config: cameras,
+  onChange: requestRender,
+});
 const ui = initUI({
   sections,
   onReset: () => {
@@ -116,6 +137,7 @@ function showView(id, animate) {
   const token = ++switchToken;
   const run = () => {
     if (token !== switchToken) return;
+    ui.update(id); // UI를 먼저 바꿔야 섹션 보기 카메라가 그 UI 높이를 피해서 맞춤
     views.set(id);
     refreshOverlay();
     requestRender();
