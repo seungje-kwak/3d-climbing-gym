@@ -13,15 +13,18 @@ import { ANGLE_CLASS_LABEL } from '../../domain/geometry.ts';
 import { HOLD_TYPES, type HoldRole } from '../../domain/holds.ts';
 import { formatDate, removalBadge, todayYmd } from '../../domain/format.ts';
 import { NotFoundPage } from './NotFoundPage.tsx';
+import { IN_FRAME_DEMO } from '../buildMode.ts';
 
 async function share(title: string): Promise<string> {
+  if (IN_FRAME_DEMO) return '시연 페이지에서는 문제 링크를 따로 만들 수 없어요';
   const url = location.href;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try {
       await navigator.share({ title, url });
       return '';
-    } catch {
-      return '';
+    } catch (e) {
+      // 사용자가 닫았으면 끝. 공유 창을 못 띄우는 곳이면 링크 복사로
+      if ((e as Error).name === 'AbortError') return '';
     }
   }
   try {

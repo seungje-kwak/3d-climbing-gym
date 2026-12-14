@@ -1,4 +1,5 @@
 // Supabase 백엔드 (VITE_SUPABASE_URL이 있을 때). 로그인은 서버 함수(supabase/functions)를 거침
+import { storage } from './storage.ts';
 import { createClient, type Session as SbSession, type SupabaseClient } from '@supabase/supabase-js';
 import type { GymRole } from '../domain/account.ts';
 import type { GradeId } from '../domain/grades.ts';
@@ -9,8 +10,8 @@ import type { Api, AuthFailure, AuthResult, GymData, HoldRow, ProblemRow, Sessio
 
 const DEVICE_KEY = 'fb-device-id';
 const deviceId = () => {
-  let id = localStorage.getItem(DEVICE_KEY);
-  if (!id) localStorage.setItem(DEVICE_KEY, (id = crypto.randomUUID()));
+  let id = storage.get(DEVICE_KEY);
+  if (!id) storage.set(DEVICE_KEY, (id = crypto.randomUUID()));
   return id;
 };
 const filesBase = (import.meta.env.VITE_FILES_BASE_URL ?? '').replace(/\/$/, '');

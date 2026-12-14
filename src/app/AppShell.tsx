@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { IconHome, IconPlus, IconTraining, IconUser, IconWall } from './components/Icons.tsx';
 import { useApi } from './ApiContext.tsx';
 import { LoginNotices } from './LoginNotices.tsx';
+import { storage } from '../api/storage.ts';
 
 const TABS = [
   { to: '/', label: '홈', icon: IconHome, end: true },
@@ -24,7 +25,7 @@ export function AppShell() {
     <div className="shell">
       {api.mode === 'mock' && (
         <div className="mock-banner" role="note">
-          시연 모드 · 데이터는 이 브라우저에만 저장돼요 · 홀드와 문제는 개발용 가상 데이터
+          시연 모드 · 데이터는 {storage.persistent ? '이 브라우저에만 저장돼요' : '저장되지 않고 새로고침하면 사라져요'} · 홀드와 문제는 개발용 가상 데이터
         </div>
       )}
       <LoginNotices />

@@ -24,12 +24,13 @@ npm install
 npm run dev
 ```
 
-`.env`가 없거나 `VITE_SUPABASE_URL`이 비어 있으면 **시연 모드**로 돕니다. 데이터는 브라우저(localStorage)에만 저장되고, 화면 맨 위에 그렇다고 표시됩니다. 시연 모드에서는 `내 정보`에서 내 계정에 관리자 역할을 줄 수 있습니다.
+`.env`가 없거나 `VITE_SUPABASE_URL`이 비어 있으면 **시연 모드**로 돕니다. 데이터는 브라우저(localStorage)에만 저장되고, 화면 맨 위에 그렇다고 표시됩니다. localStorage를 못 쓰는 곳(사생활 보호 모드, 샌드박스 프레임)에서는 메모리에만 두고 새로고침하면 사라진다고 표시합니다. 시연 모드에서는 `내 정보`에서 내 계정에 관리자 역할을 줄 수 있습니다.
 
 | 명령 | 하는 일 |
 |---|---|
 | `npm run dev` | 개발 서버 (`http://localhost:5173`) |
 | `npm run build` | 배포용 빌드 → `dist/` (`dist/404.html`, `_redirects`로 깊은 주소도 열림) |
+| `npm run build:artifact` | claude.ai 아티팩트로 올리는 시연판 → `dist-artifact/` (상대 경로, 주소 대신 메모리 안에서 화면 이동, 언제나 시연 모드) |
 | `npm run lint` · `npm run typecheck` | ESLint · TypeScript 검사 |
 | `npm test` | Vitest: 도메인 계산 + RLS(PGlite) + 서버 함수 공유 규칙 |
 | `npm run e2e` | Playwright: 390px·1440px에서 둘러보기·3D 지연 로딩·로그인 흐름 |

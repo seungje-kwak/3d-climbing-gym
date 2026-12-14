@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router';
+import { createBrowserRouter, createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
+import { IN_FRAME_DEMO } from './buildMode.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiProvider } from './ApiContext.tsx';
 import { AppShell } from './AppShell.tsx';
@@ -21,7 +22,7 @@ import { NotFoundPage } from './pages/NotFoundPage.tsx';
 // 3D 월드 화면은 three.js를 포함한 별도 묶음. "3D로 보기"를 눌렀을 때만 받음 (FR-6)
 const World3DView = lazy(() => import('./pages/World3DView.tsx'));
 
-const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     element: <AppShell />,
     children: [
@@ -51,7 +52,10 @@ const router = createBrowserRouter([
       </World3DRoute>
     ),
   },
-]);
+];
+
+// 보통은 주소 경로로 화면을 옮김. 아티팩트 프레임 안의 시연판은 주소를 못 바꾸므로 메모리 안에서
+const router = IN_FRAME_DEMO ? createMemoryRouter(routes) : createBrowserRouter(routes);
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 

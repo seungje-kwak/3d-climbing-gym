@@ -1,7 +1,7 @@
 // 3D 월드 화면 (지연 로딩 묶음). 전체 화면, 왼쪽 위 "닫기"로 돌아감 (PRD 6절)
 // 주소 검색어로 시작 위치: ?problem=slug, ?section=comp-1, ?holds=id,id, ?equipment=pullupStation, ?floor=1F
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { createWorld, type WorldApi } from '../../world/createWorld.ts';
 import { useGym } from '../gymView.ts';
 import { GradeChip } from '../components/GradeChip.tsx';
@@ -16,6 +16,7 @@ export default function World3DView() {
   const { view, isError, refetch } = useGym();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const containerRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -118,8 +119,8 @@ export default function World3DView() {
     return () => removeEventListener('keydown', onKey);
   }, [hold]);
   const close = () => {
-    const idx = (history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) navigate(-1);
+    // 앱 안에서 넘어왔으면 뒤로, 3D 주소로 바로 들어왔으면 문제·문제 탭으로
+    if (location.key !== 'default') navigate(-1);
     else navigate(problem ? `/gym/ara/problems/${problem.slug}` : '/gym/ara');
   };
 

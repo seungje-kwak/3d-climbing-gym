@@ -1,6 +1,7 @@
 // 목 백엔드: 브라우저 안에서 Supabase 대신 동작 (VITE_SUPABASE_URL이 없을 때).
-// 데이터는 이 브라우저의 localStorage에만 남음. 서버 함수(supabase/functions)와 같은 규칙을 흉내 냄.
+// 데이터는 이 브라우저의 localStorage에만 남음 (못 쓰면 메모리, storage.ts). 서버 함수(supabase/functions)와 같은 규칙을 흉내 냄.
 // 운영에서는 쓰지 않음.
+import { storage } from './storage.ts';
 import { allowAttempt, loginIdError, nicknameError, passwordError, type GymRole } from '../domain/account.ts';
 import { wallModel } from '../domain/geometry.ts';
 import { generateProceduralSnapshot, addDays } from '../domain/procedural.ts';
@@ -42,24 +43,24 @@ interface StoredSession {
 const rid = () => crypto.randomUUID();
 
 function deviceId(): string {
-  let id = localStorage.getItem(DEVICE_KEY);
+  let id = storage.get(DEVICE_KEY);
   if (!id) {
     id = rid();
-    localStorage.setItem(DEVICE_KEY, id);
+    storage.set(DEVICE_KEY, id);
   }
   return id;
 }
 
 function loadDb(): MockDb {
   try {
-    const raw = localStorage.getItem(DB_KEY);
+    const raw = storage.get(DB_KEY);
     if (raw) return JSON.parse(raw) as MockDb;
   } catch {
     /* 깨진 값은 새로 시작 */
   }
   return { accounts: [], joinCode: null };
 }
-const saveDb = (db: MockDb) => localStorage.setItem(DB_KEY, JSON.stringify(db));
+const saveDb = (db: MockDb) => storage.set(DB_KEY, JSON.stringify(db));
 
 async function hashPassword(userId: string, pw: string): Promise<string> {
   const data = new TextEncoder().encode(`${userId}:${pw}`);
@@ -147,7 +148,7 @@ export function createMockApi(): Api {
 
   const readSession = (): StoredSession | null => {
     try {
-      const raw = localStorage.getItem(SESSION_KEY);
+      const raw = storage.get(SESSION_KEY);
       return raw ? (JSON.parse(raw) as StoredSession) : null;
     } catch {
       return null;
@@ -193,7 +194,7 @@ export function createMockApi(): Api {
       acc.devices.push(dev);
     }
     saveDb(db);
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: acc.userId, method, startedAt: now } satisfies StoredSession));
+    storage.set(SESSION_KEY, JSON.stringify({ userId: acc.userId, method, startedAt: now } satisfies StoredSession));
     return toSession(acc, method);
   }
 
@@ -281,7 +282,7 @@ export function createMockApi(): Api {
     },
 
     async logout() {
-      localStorage.removeItem(SESSION_KEY);
+      storage.remove(SESSION_KEY);
       void emit();
     },
 
@@ -293,7 +294,7 @@ export function createMockApi(): Api {
       const now = Date.now();
       cur.acc.revokedBefore = now;
       saveDb(db);
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ ...cur.stored, startedAt: now } satisfies StoredSession));
+      storage.set(SESSION_KEY, JSON.stringify({ ...cur.stored, startedAt: now } satisfies StoredSession));
     },
 
     async setPassword(password) {
@@ -305,7 +306,7 @@ export function createMockApi(): Api {
       cur.acc.passwordHash = await hashPassword(cur.acc.userId, password);
       saveDb(db);
       // 비밀번호를 정했으니 이 세션은 비밀번호 세션으로 취급
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ ...cur.stored, method: 'password' }));
+      storage.set(SESSION_KEY, JSON.stringify({ ...cur.stored, method: 'password' }));
       void emit();
     },
 
@@ -327,7 +328,7 @@ export function createMockApi(): Api {
       if (!cur) return;
       cur.acc.deletedAt = new Date().toISOString();
       saveDb(db);
-      localStorage.removeItem(SESSION_KEY);
+      storage.remove(SESSION_KEY);
       void emit();
     },
 
@@ -356,7 +357,7 @@ export function createMockApi(): Api {
 /** 개발용: 지금 계정에 관리 역할 주기 (목 백엔드에서만. 실제로는 /admin/members에서 관리자가 줌) */
 export function mockGrantRole(role: GymRole) {
   const db = loadDb();
-  const stored = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as StoredSession | null;
+  const stored = JSON.parse(storage.get(SESSION_KEY) ?? 'null') as StoredSession | null;
   const acc = db.accounts.find((a) => a.userId === stored?.userId);
   if (!acc) return;
   if (!acc.roles.includes(role)) acc.roles.push(role);

@@ -2,7 +2,8 @@
 // 둘 다 동적 import라 쓰지 않는 쪽 코드는 받지 않음
 import type { Api } from './types.ts';
 
-export const backendMode: Api['mode'] = import.meta.env.VITE_SUPABASE_URL ? 'supabase' : 'mock';
+// 아티팩트용 시연판(--mode artifact)은 언제나 목
+export const backendMode: Api['mode'] = import.meta.env.VITE_SUPABASE_URL && import.meta.env.MODE !== 'artifact' ? 'supabase' : 'mock';
 
 let apiPromise: Promise<Api> | null = null;
 export function loadApi(): Promise<Api> {

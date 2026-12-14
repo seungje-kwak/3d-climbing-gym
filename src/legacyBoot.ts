@@ -2,5 +2,7 @@
 // 라우터가 만들어지기 전에 주소를 바꿔야 하므로 main.tsx에서 App보다 먼저 불러옴
 import { legacyRedirect } from './domain/legacy.ts';
 
-const to = legacyRedirect(location.pathname, location.search, location.hash);
+import { IN_FRAME_DEMO } from './app/buildMode.ts';
+
+const to = IN_FRAME_DEMO ? null : legacyRedirect(location.pathname, location.search, location.hash);
 if (to) history.replaceState(null, '', to);
