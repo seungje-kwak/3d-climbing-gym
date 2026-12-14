@@ -45,7 +45,7 @@ export async function takeAttempt(db: SupabaseClient, req: Request, kind: 'login
 export async function gymBySlug(db: SupabaseClient, slug = 'ara') {
   const { data } = await db.from('gyms').select('id, config, gym_secrets(join_code)').eq('slug', slug).single();
   if (!data) return null;
-  const row = data as { id: string; config: { join_code_enabled?: boolean }; gym_secrets: { join_code: string | null } | null };
+  const row = data as unknown as { id: string; config: { join_code_enabled?: boolean }; gym_secrets: { join_code: string | null } | null };
   return { id: row.id, joinCodeEnabled: !!row.config.join_code_enabled, joinCode: row.gym_secrets?.join_code ?? null };
 }
 

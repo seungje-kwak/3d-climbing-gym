@@ -8,6 +8,7 @@ import { generateProceduralSnapshot, addDays } from '../domain/procedural.ts';
 import { mainHoldType, validateProblemHolds } from '../domain/problem.ts';
 import { todayYmd, daysBetween } from '../domain/format.ts';
 import { snapshotToGymData } from './fromSnapshot.ts';
+import { createMockVideoApi, mockVideoCounts, type MockVideo } from './mockVideos.ts';
 import type { Api, AuthResult, GymData, LoginNotice, ProblemRow, Session, SignupInput } from './types.ts';
 
 const DB_KEY = 'fb-mock-db-v1';
@@ -32,6 +33,8 @@ interface MockAccount {
 interface MockDb {
   accounts: MockAccount[];
   joinCode: string | null;
+  /** 영상 (US-009~012). 예전에 저장한 DB에는 없을 수 있음 */
+  videos?: MockVideo[];
 }
 
 interface StoredSession {
@@ -198,15 +201,60 @@ export function createMockApi(): Api {
     return toSession(acc, method);
   }
 
+  async function gymData(): Promise<GymData> {
+    if (!gymCache) {
+      const data = rebaseDates(snapshotToGymData(generateProceduralSnapshot(wallModel())));
+      gymCache = { ...data, problems: [...data.problems, ...demoUserProblems(data)] };
+    }
+    return gymCache;
+  }
+
+  const videoApi = createMockVideoApi({
+    videos: () => loadDb().videos ?? [],
+    save(videos) {
+      const db = loadDb();
+      db.videos = videos;
+      saveDb(db);
+    },
+    me: () => {
+      const cur = currentAccount();
+      return cur ? { userId: cur.acc.userId } : null;
+    },
+    nicknameOf: (userId) => {
+      const acc = loadDb().accounts.find((a) => a.userId === userId);
+      return !acc ? '알 수 없음' : acc.deletedAt ? '탈퇴한 사용자' : acc.nickname;
+    },
+    problemExists: async (problemId) => (await gymData()).problems.some((p) => p.id === problemId && p.status === 'active'),
+  });
+
   const api: Api = {
     mode: 'mock',
+    ...videoApi,
 
     async getGymData() {
-      if (!gymCache) {
-        const data = rebaseDates(snapshotToGymData(generateProceduralSnapshot(wallModel())));
-        gymCache = { ...data, problems: [...data.problems, ...demoUserProblems(data)] };
-      }
-      return gymCache;
+      const data = await gymData();
+      // 영상 수는 그때그때 (올리거나 지우면 바뀜)
+      const counts = mockVideoCounts(loadDb().videos ?? []);
+      return { ...data, problems: data.problems.map((p) => ({ ...p, videoCount: counts.get(p.id) ?? 0 })) };
+    },
+
+    async getAdminAlerts() {
+      const cur = currentAccount();
+      const s = cur ? toSession(cur.acc, cur.stored.method) : null;
+      if (!s || !s.roles.includes('admin') || s.method !== 'password') return [];
+      // 저장 사용량이 무료 한도(10GB)의 80%에 닿으면 (서버는 storage_usage_check가 매일 확인)
+      const limit = 10 * 1024 ** 3;
+      const used = (loadDb().videos ?? []).reduce((n, v) => n + (v.bytes ?? 0), 0);
+      if (used < limit * 0.8) return [];
+      const gb = (n: number) => (n / 1024 ** 3).toFixed(1);
+      return [
+        {
+          id: 'storage',
+          kind: 'storage' as const,
+          message: `파일 저장 사용량이 ${gb(used)} GB로 무료 한도(10 GB)의 80%를 넘었어요. 7.4절의 정리 방법을 골라 주세요`,
+          createdAt: new Date().toISOString(),
+        },
+      ];
     },
 
     async getSession() {

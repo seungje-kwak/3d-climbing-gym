@@ -6,7 +6,23 @@ import type { GradeId } from '../domain/grades.ts';
 import type { AngleClass } from '../domain/geometry.ts';
 import type { HoldRole, HoldType } from '../domain/holds.ts';
 import type { FootRule, SetSource, StyleTag } from '../domain/snapshot.ts';
-import type { Api, AuthFailure, AuthResult, GymData, HoldRow, ProblemRow, Session, SetRow } from './types.ts';
+import type { InstagramKind } from '../domain/instagram.ts';
+import { instagramUrl } from '../domain/instagram.ts';
+import { uploadsLeftToday } from '../domain/video.ts';
+import { HttpError } from './uploader.ts';
+import type {
+  Api,
+  AuthFailure,
+  AuthResult,
+  GymData,
+  HoldRow,
+  ProblemRow,
+  Session,
+  SetRow,
+  UploadTicket,
+  VideoResultOf,
+  VideoRow,
+} from './types.ts';
 
 const DEVICE_KEY = 'fb-device-id';
 const deviceId = () => {
@@ -80,6 +96,54 @@ interface DbProblem {
   videos: { count: number }[];
 }
 
+interface DbVideo {
+  id: string;
+  problem_id: string;
+  uploader_id: string;
+  provider: VideoRow['provider'];
+  file_key: string | null;
+  thumb_key: string | null;
+  bytes: number | null;
+  duration_ms: number | null;
+  instagram_code: string | null;
+  instagram_kind: InstagramKind | null;
+  instagram_author: string | null;
+  instagram_thumb_url: string | null;
+  instagram_gone: boolean;
+  result: VideoRow['result'];
+  shot_on: string | null;
+  description: string;
+  visibility: VideoRow['visibility'];
+  status: VideoRow['status'];
+  hidden_reason: string | null;
+  created_at: string;
+}
+const VIDEO_COLUMNS =
+  'id, problem_id, uploader_id, provider, file_key, thumb_key, bytes, duration_ms, instagram_code, instagram_kind, instagram_author, instagram_thumb_url, instagram_gone, result, shot_on, description, visibility, status, hidden_reason, created_at';
+
+/** 서명 주소로 PUT (진행률이 필요해 fetch 대신 XHR). 저장소가 돌려준 ETag를 받음 */
+function xhrPut(url: string, body: Blob, onProgress: (sent: number) => void, signal: AbortSignal): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(new DOMException('멈춤', 'AbortError'));
+    const xhr = new XMLHttpRequest();
+    const onAbort = () => xhr.abort();
+    signal.addEventListener('abort', onAbort, { once: true });
+    xhr.open('PUT', url);
+    xhr.upload.onprogress = (e) => onProgress(e.loaded);
+    xhr.onload = () => {
+      signal.removeEventListener('abort', onAbort);
+      if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.getResponseHeader('ETag') ?? '');
+      else reject(new HttpError(xhr.status));
+    };
+    xhr.onerror = () => {
+      signal.removeEventListener('abort', onAbort);
+      reject(new TypeError('연결이 끊겼어요'));
+    };
+    xhr.onabort = () => reject(new DOMException('멈춤', 'AbortError'));
+    xhr.send(body);
+  });
+}
+
 export function createSupabaseApi(): Api {
   const sb: SupabaseClient = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
   let gymId: string | null = null;
@@ -120,6 +184,82 @@ export function createSupabaseApi(): Api {
     return session ? { ok: true, session } : { ok: false, reason: 'not_found' };
   }
 
+  type Fn<T> = VideoResultOf<T>;
+  const videoCall = <T>(body: Record<string, unknown>) =>
+    call<Fn<T>>('videos', body).catch((e: unknown): Fn<T> => ({ ok: false, reason: 'server', message: e instanceof Error ? e.message : '잠시 뒤 다시 해 주세요' }));
+
+  async function myId(): Promise<string | null> {
+    const { data } = await sb.auth.getSession();
+    return data.session?.user.id ?? null;
+  }
+
+  /** DB 행 → 화면용. 닉네임·좋아요·나만 보기 주소를 한 번에 붙임 */
+  async function toVideos(rows: DbVideo[]): Promise<VideoRow[]> {
+    if (!rows.length) return [];
+    const me = await myId();
+    const ids = rows.map((v) => v.id);
+    const uploaders = [...new Set(rows.map((v) => v.uploader_id))];
+    const privateIds = rows.filter((v) => v.provider === 'upload' && (v.visibility === 'private' || v.status !== 'published') && v.uploader_id === me).map((v) => v.id);
+    const [names, counts, mine, signed] = await Promise.all([
+      sb.from('profiles').select('id, nickname').in('id', uploaders),
+      sb.from('video_like_counts').select('video_id, likes').in('video_id', ids),
+      me ? sb.from('video_likes').select('video_id').eq('user_id', me).in('video_id', ids) : Promise.resolve({ data: [] }),
+      privateIds.length
+        ? videoCall<Record<string, { videoUrl: string | null; thumbUrl: string | null }>>({ action: 'urls', videoIds: privateIds })
+        : Promise.resolve({ ok: true as const, value: {} }),
+    ]);
+    const nick = new Map((names.data ?? []).map((p: { id: string; nickname: string }) => [p.id, p.nickname]));
+    const likes = new Map((counts.data ?? []).map((c: { video_id: string; likes: number }) => [c.video_id, c.likes]));
+    const liked = new Set((mine.data ?? []).map((l: { video_id: string }) => l.video_id));
+    const urls: Record<string, { videoUrl: string | null; thumbUrl: string | null }> = signed.ok ? signed.value : {};
+    return rows.map((v) => {
+      const pub = (key: string | null) => (key ? `${filesBase}/${key}` : null);
+      const own = urls[v.id];
+      return {
+        id: v.id,
+        problemId: v.problem_id,
+        uploaderId: v.uploader_id,
+        uploaderNickname: nick.get(v.uploader_id) ?? '탈퇴한 사용자',
+        provider: v.provider,
+        result: v.result,
+        shotOn: v.shot_on,
+        description: v.description,
+        visibility: v.visibility,
+        status: v.status,
+        hiddenReason: v.hidden_reason,
+        durationMs: v.duration_ms,
+        bytes: v.bytes,
+        videoUrl: v.provider === 'upload' ? (own ? own.videoUrl : v.status === 'published' ? pub(v.file_key) : null) : null,
+        thumbUrl: v.provider === 'upload' ? (own ? own.thumbUrl : pub(v.thumb_key)) : v.instagram_thumb_url,
+        instagram:
+          v.provider === 'instagram' && v.instagram_code
+            ? {
+                kind: v.instagram_kind ?? 'p',
+                code: v.instagram_code,
+                url: instagramUrl(v.instagram_kind ?? 'p', v.instagram_code),
+                author: v.instagram_author,
+                gone: v.instagram_gone,
+              }
+            : null,
+        likeCount: likes.get(v.id) ?? 0,
+        likedByMe: liked.has(v.id),
+        createdAt: v.created_at,
+      };
+    });
+  }
+
+  async function getVideo(id: string): Promise<VideoRow | null> {
+    const { data } = await sb.from('videos').select(VIDEO_COLUMNS).eq('id', id).maybeSingle();
+    return data ? (await toVideos([data as DbVideo]))[0] : null;
+  }
+
+  /** 서버 함수가 영상 id를 돌려주면 다시 읽어 화면용으로 */
+  async function thenRead(r: Fn<{ id: string }>): Promise<Fn<VideoRow>> {
+    if (!r.ok) return r;
+    const v = await getVideo(r.value.id);
+    return v ? { ok: true, value: v } : { ok: false, reason: 'not_found', message: '영상을 찾을 수 없어요' };
+  }
+
   return {
     mode: 'supabase',
 
@@ -143,7 +283,9 @@ export function createSupabaseApi(): Api {
             'id, slug, kind, set_id, name, grade_id, proposed_grade_id, setter_name, foot_rule, description, angle_class, main_hold_type, style_tags, status, created_at, sections(key), creator:profiles(nickname), problem_holds(hold_id, role), videos(count)',
           )
           .eq('gym_id', gym.id)
-          .in('status', ['active', 'archived']),
+          .in('status', ['active', 'archived'])
+          .eq('videos.status', 'published')
+          .eq('videos.visibility', 'public'),
       ]);
       for (const r of [sets, holds, problems]) if (r.error) throw r.error;
       const setRows: SetRow[] = (sets.data as unknown as DbSet[]).map((s) => ({
@@ -272,6 +414,67 @@ export function createSupabaseApi(): Api {
       // 가입 코드 값은 서버에서만 확인. 켜져 있는지만 config에 공개로 둠
       const { data } = await sb.from('gyms').select('config').eq('id', gymId ?? '').maybeSingle();
       return !!(data?.config as { join_code_enabled?: boolean } | undefined)?.join_code_enabled;
+    },
+
+    // 영상: 쓰기는 모두 서버 함수(videos)가 저장소 파일과 함께 처리. 읽기는 RLS로 공개 영상 + 내 영상
+    async uploadsLeftToday() {
+      const me = await myId();
+      if (!me) return 0;
+      const since = new Date(Date.now() - 86_400_000).toISOString();
+      const { data } = await sb.from('videos').select('created_at').eq('uploader_id', me).eq('provider', 'upload').gte('created_at', since);
+      return uploadsLeftToday((data ?? []).map((v: { created_at: string }) => v.created_at));
+    },
+
+    createVideoUpload: (input) => videoCall<UploadTicket>({ action: 'create', ...input }),
+    resumeVideoUpload: (videoId) => videoCall<UploadTicket>({ action: 'resume', videoId }),
+    putUploadPart: (target, body, onProgress, signal) => xhrPut(target.url, body, onProgress, signal),
+    completeVideoUpload: async (videoId, parts) => thenRead(await videoCall<{ id: string }>({ action: 'complete', videoId, parts })),
+    async cancelVideoUpload(videoId) {
+      await videoCall({ action: 'cancel', videoId });
+    },
+    addInstagramVideo: async (link, meta) => thenRead(await videoCall<{ id: string }>({ action: 'instagram', link, ...meta })),
+
+    async listProblemVideos(problemId) {
+      const { data, error } = await sb.from('videos').select(VIDEO_COLUMNS).eq('problem_id', problemId).neq('status', 'uploading');
+      if (error) throw error;
+      return toVideos(data as DbVideo[]);
+    },
+
+    async listMyVideos() {
+      const me = await myId();
+      if (!me) return [];
+      const { data, error } = await sb.from('videos').select(VIDEO_COLUMNS).eq('uploader_id', me).order('created_at', { ascending: false });
+      if (error) throw error;
+      return toVideos(data as DbVideo[]);
+    },
+
+    getVideo,
+    updateVideo: async (id, meta) => thenRead(await videoCall<{ id: string }>({ action: 'update', videoId: id, ...meta })),
+    async deleteVideo(id) {
+      const r = await videoCall({ action: 'delete', videoId: id });
+      if (!r.ok) throw new Error(r.message);
+    },
+
+    async setVideoLike(id, liked) {
+      const me = await myId();
+      if (!me) throw new Error('로그인이 필요해요');
+      const { error } = liked
+        ? await sb.from('video_likes').upsert({ video_id: id, user_id: me }, { onConflict: 'video_id,user_id', ignoreDuplicates: true })
+        : await sb.from('video_likes').delete().eq('video_id', id).eq('user_id', me);
+      if (error) throw new Error(error.message);
+      const { data } = await sb.from('video_like_counts').select('likes').eq('video_id', id).maybeSingle();
+      return { likeCount: (data as { likes: number } | null)?.likes ?? 0, likedByMe: liked };
+    },
+
+    async getAdminAlerts() {
+      // RLS: 관리자 + 비밀번호 세션만 읽힘. 그 밖에는 빈 목록
+      const { data } = await sb.from('admin_alerts').select('id, kind, message, created_at').is('resolved_at', null).order('created_at', { ascending: false });
+      return (data ?? []).map((a: { id: string; kind: 'storage' | 'instagram'; message: string; created_at: string }) => ({
+        id: a.id,
+        kind: a.kind,
+        message: a.message,
+        createdAt: a.created_at,
+      }));
     },
   };
 }

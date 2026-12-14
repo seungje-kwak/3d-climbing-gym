@@ -158,3 +158,84 @@ describe('가입 코드는 서버만', () => {
     await expect(as({ sub: A, amr: 'password' }, 'select join_code from gym_secrets')).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('영상 (US-009~012)', () => {
+  const P = '60000000-0000-0000-0000-000000000001';
+  const PUB = '80000000-0000-0000-0000-000000000001';
+  const PRIV = '80000000-0000-0000-0000-000000000002';
+  const UPLOADING = '80000000-0000-0000-0000-000000000003';
+
+  beforeAll(async () => {
+    // 영상 행은 서버 함수(service role)만 만듦
+    await as(
+      'service',
+      `insert into files (key, gym_id, bucket, bytes, kind, owner_id) values
+         ('v/pub.mp4', '${GYM}', 'public', 8000000, 'video', '${A}'),
+         ('v/priv.mp4', '${GYM}', 'private', 5000000, 'video', '${A}')`,
+    );
+    await as(
+      'service',
+      `insert into videos (id, gym_id, problem_id, uploader_id, provider, file_key, bytes, result, visibility, status, upload_id) values
+         ('${PUB}', '${GYM}', '${P}', '${A}', 'upload', 'v/pub.mp4', 8000000, 'send', 'public', 'published', null),
+         ('${PRIV}', '${GYM}', '${P}', '${A}', 'upload', 'v/priv.mp4', 5000000, 'attempt', 'private', 'published', null),
+         ('${UPLOADING}', '${GYM}', '${P}', '${A}', 'upload', null, 20000000, 'send', 'public', 'uploading', 'mpu-secret')`,
+    );
+  });
+
+  it('남은 게시된 공개 영상만, 올린 사람은 자기 영상을 모두 본다', async () => {
+    expect(await as('anon', 'select id from videos')).toEqual([{ id: PUB }]);
+    expect(await as({ sub: B }, 'select id from videos')).toEqual([{ id: PUB }]);
+    expect(await as({ sub: A }, 'select id from videos order by id')).toHaveLength(3);
+  });
+
+  it('서버만 쓰는 열(업로드 id)은 읽을 수 없다', async () => {
+    await expect(as({ sub: A }, 'select upload_id from videos')).rejects.toThrow(/permission denied/);
+    expect(await as('service', `select upload_id from videos where id = '${UPLOADING}'`)).toEqual([{ upload_id: 'mpu-secret' }]);
+  });
+
+  it('사용자는 영상 행을 직접 만들거나 고치거나 지울 수 없다 (서버 함수만)', async () => {
+    await expect(
+      as(
+        { sub: B },
+        `insert into videos (gym_id, problem_id, uploader_id, provider, result) values ('${GYM}', '${P}', '${B}', 'upload', 'send')`,
+      ),
+    ).rejects.toThrow(/permission denied/);
+    await expect(as({ sub: A }, `update videos set status = 'published' where id = '${UPLOADING}'`)).rejects.toThrow(/permission denied/);
+    await expect(as({ sub: A }, `delete from videos where id = '${PUB}'`)).rejects.toThrow(/permission denied/);
+  });
+
+  it('좋아요는 볼 수 있는 영상에 내 이름으로만, 하나에 한 번', async () => {
+    await as({ sub: B }, `insert into video_likes (video_id, user_id) values ('${PUB}', '${B}')`);
+    await expect(as({ sub: B }, `insert into video_likes (video_id, user_id) values ('${PUB}', '${B}')`)).rejects.toThrow(/duplicate key/);
+    await expect(as({ sub: B }, `insert into video_likes (video_id, user_id) values ('${PUB}', '${A}')`)).rejects.toThrow(/row-level security/);
+    // 남의 나만 보기 영상에는 못 누름
+    await expect(as({ sub: B }, `insert into video_likes (video_id, user_id) values ('${PRIV}', '${B}')`)).rejects.toThrow(/row-level security/);
+    expect(await as('anon', `select likes from video_like_counts where video_id = '${PUB}'`)).toEqual([{ likes: 1 }]);
+    expect(await as({ sub: B }, `delete from video_likes where video_id = '${PUB}' returning user_id`)).toEqual([{ user_id: B }]);
+  });
+
+  it('파일 목록은 본인 것만 읽고, 쓰기는 서버만', async () => {
+    expect(await as({ sub: B }, 'select key from files')).toHaveLength(0);
+    expect(await as({ sub: A }, 'select key from files order by key')).toHaveLength(2);
+  });
+
+  it('저장 사용량이 80%를 넘으면 관리자 알림 (하루 한 번), 관리자 + 비밀번호 세션만 읽음', async () => {
+    const ADMIN = '00000000-0000-0000-0000-00000000000d';
+    await db.exec(`insert into auth.users (id) values ('${ADMIN}'); insert into public.gym_roles values ('${GYM}', '${ADMIN}', 'admin');`);
+    // 한도 15MB로 시험: 파일 13MB ≥ 80%
+    await as('service', 'select public.storage_usage_check(15000000)');
+    await as('service', 'select public.storage_usage_check(15000000)');
+    expect(await as({ sub: ADMIN, amr: 'password' }, 'select kind from admin_alerts')).toEqual([{ kind: 'storage' }]);
+    expect(await as({ sub: ADMIN, amr: 'otp' }, 'select kind from admin_alerts')).toHaveLength(0);
+    expect(await as({ sub: A, amr: 'password' }, 'select kind from admin_alerts')).toHaveLength(0);
+    // 한도 안이면 알림 없음 (다른 암장 없이 하루 한 번 규칙만 확인)
+    await expect(as({ sub: A }, 'select public.storage_usage_check(1)')).rejects.toThrow(/permission denied/);
+  });
+
+  it('하루 넘게 "올리는 중"인 영상 행은 정리된다', async () => {
+    await as('service', `update videos set created_at = now() - interval '2 days' where id = '${UPLOADING}'`);
+    await as('service', 'select public.daily_cleanup()');
+    expect(await as('service', `select id from videos where id = '${UPLOADING}'`)).toHaveLength(0);
+    expect(await as('service', `select id from videos where id = '${PUB}'`)).toHaveLength(1);
+  });
+});

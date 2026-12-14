@@ -1,9 +1,10 @@
-// 문제 상세 (US-007): 세팅 사진·정면도(문제 홀드 강조) + "3D로 보기" → 핵심 정보 → (2단계: 기록 버튼, 체형별 완등률) → 영상 → (2단계: 대화)
+// 문제 상세 (US-007): 세팅 사진·정면도(문제 홀드 강조) + "3D로 보기" → 핵심 정보 → (2단계: 기록 버튼, 체형별 완등률) → 영상(US-011) → (2단계: 대화)
 // 이 페이지는 3D 묶음을 내려받지 않음
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useGym } from '../gymView.ts';
-import { ErrorState, Skeleton, Empty } from '../components/States.tsx';
+import { ErrorState, Skeleton } from '../components/States.tsx';
+import { ProblemVideos } from '../components/Videos.tsx';
 import { WallView } from '../components/WallView.tsx';
 import { GradeChip } from '../components/GradeChip.tsx';
 import { HoldSheet } from '../components/HoldSheet.tsx';
@@ -131,17 +132,7 @@ export function ProblemPage() {
 
           {/* 2단계 자리: 기록 버튼(플래시·완등·시도), 체감 난이도, 리치 의존 배지, 체형별 완등 인원 (US-024 ~ US-030) */}
 
-          <section className="videos" aria-labelledby="videos-title">
-            <div className="section-head">
-              <h2 id="videos-title" className="section-title">
-                영상 <span className="count">{p.videoCount}</span>
-              </h2>
-              <Link to={`/record?problem=${p.slug}`} className="btn btn-small">
-                영상 올리기
-              </Link>
-            </div>
-            {p.videoCount === 0 && <Empty>아직 영상이 없어요. 첫 베타를 올려 주세요!</Empty>}
-          </section>
+          <ProblemVideos problemId={p.id} fallbackCount={p.videoCount} uploadHref={`/record/video?problem=${p.slug}`} />
 
           {/* 2단계 자리: 대화 탭 (US-032) */}
         </div>

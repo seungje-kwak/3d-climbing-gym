@@ -1,41 +1,4 @@
 // 아직 열리지 않은 탭: 무엇이 언제 열리는지 알려 줌 (출시 단계: PRD 2절)
-import { Link, useSearchParams } from 'react-router';
-import { useApi } from '../ApiContext.tsx';
-import { LoginPrompt } from '../RequireLogin.tsx';
-import { useGym } from '../gymView.ts';
-
-export function RecordPage() {
-  const { session } = useApi();
-  const [params] = useSearchParams();
-  const { view } = useGym();
-  const p = view?.problemBySlug.get(params.get('problem') ?? '');
-  return (
-    <div className="page narrow">
-      <h1>기록</h1>
-      {!session && <LoginPrompt action="영상을 올리거나 기록을 남기려면" />}
-      {p && (
-        <p className="muted">
-          고른 문제: <Link to={`/gym/ara/problems/${p.slug}`}>{p.name}</Link>
-        </p>
-      )}
-      <ul className="coming">
-        <li>
-          <strong>영상 올리기</strong>
-          <span>폰으로 찍은 완등 영상을 브라우저에서 줄여 올리거나, 인스타그램 릴스 링크로 공유해요. 곧 열려요.</span>
-        </li>
-        <li>
-          <strong>완등·시도 기록</strong>
-          <span>플래시 / 완등 / 시도를 한 번에 눌러 남겨요. 2단계에서 열려요.</span>
-        </li>
-        <li>
-          <strong>유저 문제 만들기</strong>
-          <span>벽의 홀드를 골라 나만의 문제를 내요. 곧 열려요.</span>
-        </li>
-      </ul>
-    </div>
-  );
-}
-
 export function TrainingPage() {
   return (
     <div className="page narrow">

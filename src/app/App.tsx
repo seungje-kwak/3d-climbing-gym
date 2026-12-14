@@ -13,7 +13,9 @@ import { ProblemPage } from './pages/ProblemPage.tsx';
 import { World3DRoute } from './pages/World3DRoute.tsx';
 import { LoginPage, SignupPage } from './pages/AuthPages.tsx';
 import { MePage } from './pages/MePage.tsx';
-import { RecordPage, TrainingPage } from './pages/PlaceholderPages.tsx';
+import { TrainingPage } from './pages/PlaceholderPages.tsx';
+import { RecordPage } from './pages/RecordPage.tsx';
+import { VideoEditPage } from './pages/VideoEditPage.tsx';
 import { ProfilePage } from './pages/ProfilePage.tsx';
 import { AdminPage } from './pages/AdminPage.tsx';
 import { AboutPage } from './pages/AboutPage.tsx';
@@ -21,6 +23,8 @@ import { NotFoundPage } from './pages/NotFoundPage.tsx';
 
 // 3D 월드 화면은 three.js를 포함한 별도 묶음. "3D로 보기"를 눌렀을 때만 받음 (FR-6)
 const World3DView = lazy(() => import('./pages/World3DView.tsx'));
+// 영상 올리기 화면도 따로 (영상 줄이기 라이브러리는 그 안에서 또 따로)
+const VideoUploadPage = lazy(() => import('./pages/VideoUploadPage.tsx'));
 
 const routes: RouteObject[] = [
   {
@@ -32,6 +36,15 @@ const routes: RouteObject[] = [
       { path: '/gym/ara/problems', element: <AllProblemsPage /> },
       { path: '/gym/ara/problems/:slug', element: <ProblemPage /> },
       { path: '/record', element: <RecordPage /> },
+      {
+        path: '/record/video',
+        element: (
+          <Suspense fallback={<Loading />}>
+            <VideoUploadPage />
+          </Suspense>
+        ),
+      },
+      { path: '/videos/:id/edit', element: <VideoEditPage /> },
       { path: '/training', element: <TrainingPage /> },
       { path: '/me', element: <MePage /> },
       { path: '/login', element: <LoginPage /> },

@@ -15,6 +15,8 @@ describe('서버 함수 규칙 복사본', () => {
   it.each([
     ['src/domain/account.ts', 'supabase/functions/_shared/account.ts'],
     ['src/domain/words.ts', 'supabase/functions/_shared/words.ts'],
+    ['src/domain/video.ts', 'supabase/functions/_shared/video.ts'],
+    ['src/domain/instagram.ts', 'supabase/functions/_shared/instagram.ts'],
   ])('%s = %s', (a, b) => {
     expect(code(b)).toBe(code(a));
   });

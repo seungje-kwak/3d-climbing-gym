@@ -1,14 +1,20 @@
 # 픽스볼더 아라점 커뮤니티 (비공식)
 
 제주 **픽스볼더 아라점**의 문제·영상·기록을 한곳에서 보는 **비공식 팬 메이드** 웹앱입니다. 암장 측의 공식 자료가 아닙니다.
-요구사항은 [`tasks/prd-climbing-community.md`](tasks/prd-climbing-community.md)(PRD v0.6)에 있고, 지금은 **0단계(US-001~005)와 1단계의 보기 흐름(US-006~008)**까지 만들었습니다.
+요구사항은 [`tasks/prd-climbing-community.md`](tasks/prd-climbing-community.md)(PRD v0.6)에 있고, 지금은 **0단계(US-001~005), 1단계의 보기 흐름(US-006~008)과 영상(US-009~012)**까지 만들었습니다.
 
 - 홈: 최근 뉴셋, 철거 예정(D-7부터) 배지
 - 문제 탭: 섹션 목록 → 섹션 화면(2D 정면도, 홀드를 누르면 그 홀드를 쓰는 문제 시트) → 문제 상세(문제 홀드만 또렷하게 + S/H/F/T 역할 글자)
 - 전체 문제 목록: 공식/유저 문제, 난이도 칩 거르기, 정렬 (거르기 상태는 주소에 남음)
 - **3D로 보기**: 3D 벽(three.js)은 이 버튼을 눌렀을 때만 따로 내려받습니다. 홈·문제 탭·문제 상세는 3D 묶음을 받지 않습니다
 - 아이디만으로 가입·로그인, 새 기기 로그인 알림, 선택 비밀번호, 다른 기기 모두 로그아웃, 탈퇴. 관리 화면은 비밀번호로 로그인한 세터·관리자만
-- 영상 올리기(US-009~), 사진 세팅 등록(US-018~), 기록·트레이닝 탭은 아직 열리지 않았고 화면에 "곧 열려요"로 표시됩니다
+- **영상 올리기** (기록 탭 또는 문제 상세의 `영상 올리기`): 영상 파일을 고르면 브라우저에서 720p·H.264·약 2Mbps MP4로 줄여(WebCodecs) 30MB 이하로 만든 뒤, 서버 함수가 발급한 짧게 유효한 서명 주소로 저장소(Cloudflare R2)에 바로 올립니다. 10MB가 넘으면 8MB 조각으로 나눠 올리고, 끊기면 `다시 시도`로 남은 조각부터 이어 올립니다. 상태는 `줄이는 중 → 올리는 중 → 게시됨 / 실패`, 진행률과 취소가 있습니다. 썸네일은 고른 장면(기본 1초)을 WebP로 만듭니다
+- WebCodecs를 못 쓰는 브라우저에서는 원본이 30MB 이하면 그대로 올리고, 넘으면 이유와 함께 인스타그램 링크 공유를 안내합니다. 2분 넘는 영상, mp4·mov·webm이 아닌 파일은 막습니다. 하루 10개까지
+- **인스타그램 링크 공유**: `instagram.com/reel/{코드}/`·`/p/{코드}/`만 받고 뒷부분(`?igsh=`)은 뗍니다. 저장할 때 서버가 Meta oEmbed로 공개 게시물인지 확인하고, 그 뒤 한 시간에 40개씩 링크 상태를 다시 확인합니다
+- 문제 연결(섹션 → 문제 목록, 또는 정면도에서 홀드 누르기), 결과(완등 / 시도·부분 베타), 촬영일, 설명 300자, 공개 범위(전체 / 나만 보기), 동의 체크. 올린 사람은 나중에 고치거나 지울 수 있고, 지우면 저장소 파일도 지웁니다
+- **영상 보기** (문제 상세): 완등 먼저·좋아요 순 카드, 직접 올린 영상은 1×·0.5×·0.25× 느리게 보기와 전체 화면, 인스타그램 영상은 카드를 누른 뒤에만 embed.js를 받아 공식 임베드로 재생. 좋아요는 로그인 사용자만, 영상 하나에 한 번
+- 영상 줄이기 라이브러리(mediabunny)는 영상 파일을 고를 때만 따로 내려받습니다 (gzip 약 155KB)
+- 사진 세팅 등록(US-018~), 완등 기록, 트레이닝 탭은 아직 열리지 않았고 화면에 "곧 열려요"로 표시됩니다
 
 홀드와 문제는 **개발용 가상 데이터**(절차 생성, 세트 3개·홀드 332개·문제 19개)입니다. 실제 세팅은 사진 세팅 등록(US-018~)이 열리면 들어갑니다.
 
@@ -24,7 +30,7 @@ npm install
 npm run dev
 ```
 
-`.env`가 없거나 `VITE_SUPABASE_URL`이 비어 있으면 **시연 모드**로 돕니다. 데이터는 브라우저(localStorage)에만 저장되고, 화면 맨 위에 그렇다고 표시됩니다. localStorage를 못 쓰는 곳(사생활 보호 모드, 샌드박스 프레임)에서는 메모리에만 두고 새로고침하면 사라진다고 표시합니다. 시연 모드에서는 `내 정보`에서 내 계정에 관리자 역할을 줄 수 있습니다.
+`.env`가 없거나 `VITE_SUPABASE_URL`이 비어 있으면 **시연 모드**로 돕니다. 데이터는 브라우저(localStorage)에만 저장되고, 화면 맨 위에 그렇다고 표시됩니다. 시연 모드에서 올린 영상은 이 브라우저의 IndexedDB에 저장되고, 인스타그램 링크는 Meta에 묻지 않습니다 (코드가 `private`로 시작하면 비공개 게시물로 흉내). 끊김·이어 올리기를 보려면 콘솔에서 `localStorage.setItem('fb-mock-fail-next-part', '3')`(다음 세 번의 조각 올리기를 끊음). localStorage를 못 쓰는 곳(사생활 보호 모드, 샌드박스 프레임)에서는 메모리에만 두고 새로고침하면 사라진다고 표시합니다. 시연 모드에서는 `내 정보`에서 내 계정에 관리자 역할을 줄 수 있습니다.
 
 | 명령 | 하는 일 |
 |---|---|
@@ -32,8 +38,8 @@ npm run dev
 | `npm run build` | 배포용 빌드 → `dist/` (`dist/404.html`, `_redirects`로 깊은 주소도 열림) |
 | `npm run build:artifact` | claude.ai 아티팩트로 올리는 시연판 → `dist-artifact/` (상대 경로, 주소 대신 메모리 안에서 화면 이동, 언제나 시연 모드) |
 | `npm run lint` · `npm run typecheck` | ESLint · TypeScript 검사 |
-| `npm test` | Vitest: 도메인 계산 + RLS(PGlite) + 서버 함수 공유 규칙 |
-| `npm run e2e` | Playwright: 390px·1440px에서 둘러보기·3D 지연 로딩·로그인 흐름 |
+| `npm test` | Vitest: 도메인 계산(영상 줄이기 설정·크기 검사·조각 계획·인스타그램 주소 포함) + 올리기(이어 올리기) + RLS(PGlite) + 서버 함수 공유 규칙 |
+| `npm run e2e` | Playwright: 390px·1440px에서 둘러보기·3D 지연 로딩·로그인·영상(`e2e/fixtures`의 실제 영상 파일로 줄이기·올리기·끊김 뒤 이어 올리기·인스타그램·고치기·지우기) |
 | `npm run import:procedural` | 개발용 가상 세트 → `supabase/seed/procedural.snapshot.json` (같은 시드면 같은 결과) |
 | `npm run seed [-- --dev]` | Supabase DB에 암장·벽·섹션 (`--dev`면 가상 세트도). 운영 DB에는 `--dev`를 쓰지 마세요 |
 
@@ -41,12 +47,23 @@ npm run dev
 
 1. Supabase 프로젝트를 만들거나 로컬에서 `supabase start`
 2. `supabase/migrations/`를 적용 (`supabase db push` 또는 `supabase db reset`)
-3. 서버 함수 배포: `supabase functions deploy check-id signup-by-id login-by-id account`
-4. `.env.example`을 `.env`로 복사하고 `VITE_SUPABASE_URL`·`VITE_SUPABASE_ANON_KEY`·`SUPABASE_SERVICE_ROLE_KEY`를 채움
-5. `npm run seed -- --dev`
+3. 서버 함수 비밀값: `supabase/functions/.env.example`을 `supabase/functions/.env`로 복사해 R2 키·버킷 이름·공개 주소를 채우고 `supabase secrets set --env-file supabase/functions/.env`
+4. 서버 함수 배포: `supabase functions deploy check-id signup-by-id login-by-id account videos instagram-check`
+5. `.env.example`을 `.env`로 복사하고 `VITE_SUPABASE_URL`·`VITE_SUPABASE_ANON_KEY`·`VITE_FILES_BASE_URL`·`SUPABASE_SERVICE_ROLE_KEY`를 채움
+6. `npm run seed -- --dev`
+7. 예약 작업 (대시보드 Integrations → Cron, 또는 `pg_cron`·`pg_net`):
+   - 하루 한 번 `select public.daily_cleanup();` — 시도 기록·탈퇴 계정 정리, 하루 넘게 "올리는 중"인 영상 행 정리, 저장 사용량 80% 알림
+   - 한 시간에 한 번 `instagram-check` 서버 함수를 서비스 키로 호출 — 인스타그램 링크 40개씩 상태 확인 (oEmbed 한도 안)
 
-서비스 키(`SUPABASE_SERVICE_ROLE_KEY`)는 시드 스크립트와 서버 함수에서만 씁니다. 브라우저 코드에는 들어가지 않습니다.
+서비스 키(`SUPABASE_SERVICE_ROLE_KEY`)와 R2 키는 시드 스크립트와 서버 함수에서만 씁니다. 브라우저 코드에는 들어가지 않습니다.
 가입 코드는 누구나 읽는 `gyms`가 아니라 서버 함수만 읽는 `gym_secrets`에 둡니다.
+
+#### Cloudflare R2 설정
+
+- 버킷 두 개: 공개(영상·썸네일·세팅 사진, 연결한 도메인 또는 `r2.dev`로 공개)와 비공개(나만 보기 영상, 숨김된 영상)
+- 두 버킷 모두 CORS: 허용 출처는 앱 주소, 메서드 `PUT`·`GET`·`HEAD`, 허용 헤더 `content-type`, **노출 헤더 `ETag`** (나눠 올리기에 필요)
+- 두 버킷 모두 수명 규칙: **완료되지 않은 멀티파트 업로드는 1일 뒤 중단** (끊기고 다시 오지 않은 조각 정리)
+- 영상 행과 파일은 `videos` 서버 함수만 만들고 고치고 지웁니다 (`create`·`resume`·`complete`·`cancel`·`update`·`delete`·`urls`·`instagram`). 브라우저는 영상 행을 직접 쓸 수 없고(RLS), 좋아요만 직접 씁니다
 
 ## 주소
 
@@ -57,6 +74,10 @@ npm run dev
 | `/gym/ara/sections/:sectionId` | 섹션 (예: `comp-1`) |
 | `/gym/ara/problems` | 전체 문제 목록 (`?kind=user&grade=blue&sort=new`) |
 | `/gym/ara/problems/:slug` | 문제 상세 (예: `comp-1-3`, 다음 세트부터 `comp-1-s2-3`) |
+| `/gym/ara/problems/:slug?video=:id` | 문제 상세에서 그 영상 재생 창을 연 채로 |
+| `/record` | 기록 탭: 영상 올리기 · 인스타그램 링크 공유 · 내 영상 |
+| `/record/video` | 영상 올리기 (`?mode=file` 또는 `?mode=link`, `?problem=:slug`면 그 문제가 골라진 채로) |
+| `/videos/:id/edit` | 내 영상 고치기·지우기 |
 | `/gym/ara/3d` | 3D 월드 (`?problem=` `?section=` `?holds=` `?equipment=` `?floor=`) |
 | `/login` · `/signup` · `/me` · `/u/:nickname` · `/admin` · `/about` | 로그인 · 가입 · 내 정보 · 프로필 · 관리 · 앱 정보 |
 
@@ -71,6 +92,8 @@ npm run dev
 - 같은 색 난이도 짝(보라 A·B, 회색 A·B)은 색만 보고는 구분되지 않으므로 칩에 `보A`·`회B`처럼 글자를 넣었습니다.
 - 지금 3D 모델에는 1층 컴피 벽만 있습니다. `?floor=2F`, `?equipment=`로 들어오면 "아직 없어요" 안내를 띄웁니다.
 - Docker가 없는 환경에서도 돌도록 RLS 테스트는 PGlite(브라우저·Node용 Postgres)에 Supabase `auth` 흉내를 얹어 돌립니다 (`supabase/tests/`).
+- 영상 줄이기는 PRD의 "WebCodecs + MP4 묶기 라이브러리"를 [mediabunny](https://mediabunny.dev)(디코드·크기 조절·인코드·MP4 묶기를 한 번에)로 했습니다. 소리는 AAC로 담고, 브라우저가 AAC를 못 만들면 Opus, 그것도 안 되면 소리 없이 올리고 그렇다고 알립니다.
+- "완등 기록도 남길까요?" 체크(US-010)는 기록 기능이 열리는 2단계에서 붙입니다.
 
 ## 벽 모양 고치기 (`src/data/walls.js`)
 
@@ -105,17 +128,18 @@ index.html
 src/
   main.tsx, legacyBoot.ts   앱 시작, 예전 주소 옮기기
   app/                      React 화면 (App.tsx 경로, AppShell 아래 탭, pages/, components/, styles.css)
-  api/                      백엔드: types.ts(공통 모양), mock.ts(시연 모드), supabase.ts, fromSnapshot.ts
-  domain/                   three.js 없는 순수 계산 (난이도, 벽 면·각도, 2D 정면도, 문제 검사, 가상 세트, 계정 규칙)
+  api/                      백엔드: types.ts(공통 모양), mock.ts·mockVideos.ts(시연 모드), supabase.ts, uploader.ts(조각 올리기·이어 올리기), fromSnapshot.ts
+  media/video.ts            브라우저 영상 줄이기·썸네일 (지연 로딩, mediabunny)
+  domain/                   three.js 없는 순수 계산 (난이도, 벽 면·각도, 2D 정면도, 문제 검사, 가상 세트, 계정 규칙, 영상 규칙, 인스타그램 주소)
   world/                    3D 월드 (지연 로딩): createWorld.ts(API), holdMeshes.ts, views.js, scene/*
   data/walls.js             벽 데이터 (정점·면·색·바닥·지붕·카메라) ← 치수는 여기만 고침
 scripts/                    import-procedural.ts, seed.ts
 supabase/
   migrations/               테이블·RLS·정리 함수
-  functions/                서버 함수 (check-id, signup-by-id, login-by-id, account, _shared)
+  functions/                서버 함수 (check-id, signup-by-id, login-by-id, account, videos, instagram-check, _shared)
   seed/                     개발용 가상 세트 스냅샷
   tests/                    RLS·공유 규칙 테스트
-e2e/                        Playwright
+e2e/                        Playwright (fixtures/: 시험용 영상 파일)
 tasks/
   prd-climbing-community.md 커뮤니티 요구사항 (지금 기준)
   prd-climbing-wall-base.md 3D 벽 요구사항 (치수 추정 근거)
