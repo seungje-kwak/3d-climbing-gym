@@ -1,22 +1,18 @@
-# 픽스볼더 아라점 1층 컴피 벽 (비공식)
+# 픽스볼더 아라점 커뮤니티 (비공식)
 
-제주 **픽스볼더 아라점** 1층 컴피(대회 문제용) 벽의 **기본 형태만** 웹에서 볼 수 있게 만든 3D 페이지입니다.
-참고 렌더 이미지와 케이브 사진에서 잰 **추정값**으로 만든 **비공식 팬 메이드** 프로젝트이며, 암장 측의 공식 자료가 아닙니다.
-홀드·볼륨은 아직 넣지 않았습니다.
+제주 **픽스볼더 아라점**의 문제·영상·기록을 한곳에서 보는 **비공식 팬 메이드** 웹앱입니다. 암장 측의 공식 자료가 아닙니다.
+요구사항은 [`tasks/prd-climbing-community.md`](tasks/prd-climbing-community.md)(PRD v0.6)에 있고, 지금은 **0단계(US-001~005)와 1단계의 보기 흐름(US-006~008)**까지 만들었습니다.
+
+- 홈: 최근 뉴셋, 철거 예정(D-7부터) 배지
+- 문제 탭: 섹션 목록 → 섹션 화면(2D 정면도, 홀드를 누르면 그 홀드를 쓰는 문제 시트) → 문제 상세(문제 홀드만 또렷하게 + S/H/F/T 역할 글자)
+- 전체 문제 목록: 공식/유저 문제, 난이도 칩 거르기, 정렬 (거르기 상태는 주소에 남음)
+- **3D로 보기**: 3D 벽(three.js)은 이 버튼을 눌렀을 때만 따로 내려받습니다. 홈·문제 탭·문제 상세는 3D 묶음을 받지 않습니다
+- 아이디만으로 가입·로그인, 새 기기 로그인 알림, 선택 비밀번호, 다른 기기 모두 로그아웃, 탈퇴. 관리 화면은 비밀번호로 로그인한 세터·관리자만
+- 영상 올리기(US-009~), 사진 세팅 등록(US-018~), 기록·트레이닝 탭은 아직 열리지 않았고 화면에 "곧 열려요"로 표시됩니다
+
+홀드와 문제는 **개발용 가상 데이터**(절차 생성, 세트 3개·홀드 332개·문제 19개)입니다. 실제 세팅은 사진 세팅 등록(US-018~)이 열리면 들어갑니다.
 
 ![전체 보기](docs/overview.jpg)
-
-| 컴피 3 | 컴피 2 | 컴피 1 |
-|---|---|---|
-| ![컴피 3](docs/comp-3.jpg) | ![컴피 2](docs/comp-2.jpg) | ![컴피 1](docs/comp-1.jpg) |
-
-## 이전 버전과 달라진 점
-
-이전 버전(1·2층 전체, 걷기 모드, 홀드 수천 개)은 움직일 때 많이 버벅였습니다. 이번 버전은 처음부터 다시 만들었고, 화면 방식을 바꿨습니다.
-
-- **전체 보기**: 고정 카메라로 컴피 벽 전체를 보여 줍니다. 카메라는 움직이지 않습니다.
-- **섹션 보기**: 컴피 버튼을 누르면 그 섹션을 크게 보여 줍니다. 섹션 좌우로 **2m씩 이웃 벽·바닥·지붕이 함께 보여서** 벽이 공간 안에 서 있는 느낌을 줍니다. 여유 폭 바깥은 잘라 내고, 여유 폭에 걸치지 않는 섹션은 아예 그리지 않습니다. 처음 화면은 섹션마다 정한 벽 범위(`view.frame`)를 지붕 앞 모서리부터 바닥 매트 앞까지 위·아래 버튼을 피해 꽉 차게 잡습니다. 화각을 32°로 좁혀 멀리서 잡기 때문에 원근 왜곡이 적습니다. 좌우 ±30°, 위아래 ±10°, 확대 0.6~1배(처음 화면보다 멀리는 못 감) 범위에서만 돌려 볼 수 있습니다.
-- **바뀔 때만 다시 그림**: 가만히 있을 때는 화면을 그리지 않습니다. 그림자·후처리 효과도 쓰지 않습니다.
 
 ## 실행
 
@@ -28,31 +24,52 @@ npm install
 npm run dev
 ```
 
-브라우저에서 터미널에 표시된 주소(기본 `http://localhost:5173`)를 엽니다.
+`.env`가 없거나 `VITE_SUPABASE_URL`이 비어 있으면 **시연 모드**로 돕니다. 데이터는 브라우저(localStorage)에만 저장되고, 화면 맨 위에 그렇다고 표시됩니다. 시연 모드에서는 `내 정보`에서 내 계정에 관리자 역할을 줄 수 있습니다.
 
-배포용 빌드는 `npm run build` → `dist/` 폴더를 정적 호스팅(GitHub Pages, Netlify 등)에 올리면 됩니다.
-`vite.config.js`의 `base: './'` 덕분에 하위 경로에 올려도 동작합니다.
-
-## 화면과 조작
-
-| 동작 | 방법 |
+| 명령 | 하는 일 |
 |---|---|
-| 화면 바꾸기 | 아래 버튼 `전체 · 컴피 3 · 컴피 2 · 컴피 1`, 전체 보기의 초록 라벨 클릭 |
-| 키보드 | `Esc` 전체, `1` `2` `3` 해당 컴피 |
-| 돌려 보기 (섹션 보기) | 왼쪽 드래그 / 한 손가락 드래그 |
-| 확대 (섹션 보기) | 휠 / 두 손가락 핀치 |
-| 처음 시점으로 | `시점 초기화` 버튼, 더블클릭(더블탭) |
+| `npm run dev` | 개발 서버 (`http://localhost:5173`) |
+| `npm run build` | 배포용 빌드 → `dist/` (`dist/404.html`, `_redirects`로 깊은 주소도 열림) |
+| `npm run lint` · `npm run typecheck` | ESLint · TypeScript 검사 |
+| `npm test` | Vitest: 도메인 계산 + RLS(PGlite) + 서버 함수 공유 규칙 |
+| `npm run e2e` | Playwright: 390px·1440px에서 둘러보기·3D 지연 로딩·로그인 흐름 |
+| `npm run import:procedural` | 개발용 가상 세트 → `supabase/seed/procedural.snapshot.json` (같은 시드면 같은 결과) |
+| `npm run seed [-- --dev]` | Supabase DB에 암장·벽·섹션 (`--dev`면 가상 세트도). 운영 DB에는 `--dev`를 쓰지 마세요 |
 
-주소 해시가 화면을 따라갑니다: `#overview`, `#comp-1`, `#comp-2`, `#comp-3`.
-이 주소로 열면 그 화면에서 시작하고, 브라우저 뒤로 가기로 이전 화면으로 돌아갑니다.
+### Supabase에 붙이기
 
-섹션은 참고 이미지 기준으로 이렇게 나눴습니다.
+1. Supabase 프로젝트를 만들거나 로컬에서 `supabase start`
+2. `supabase/migrations/`를 적용 (`supabase db push` 또는 `supabase db reset`)
+3. 서버 함수 배포: `supabase functions deploy check-id signup-by-id login-by-id account`
+4. `.env.example`을 `.env`로 복사하고 `VITE_SUPABASE_URL`·`VITE_SUPABASE_ANON_KEY`·`SUPABASE_SERVICE_ROLE_KEY`를 채움
+5. `npm run seed -- --dev`
 
-| 섹션 | 포함하는 면 |
+서비스 키(`SUPABASE_SERVICE_ROLE_KEY`)는 시드 스크립트와 서버 함수에서만 씁니다. 브라우저 코드에는 들어가지 않습니다.
+가입 코드는 누구나 읽는 `gyms`가 아니라 서버 함수만 읽는 `gym_secrets`에 둡니다.
+
+## 주소
+
+| 주소 | 화면 |
 |---|---|
-| 컴피 3 (왼쪽) | 왼쪽 합판 옆벽 + 왼쪽 합판 패널(접힌 면 3개) + 검정 패널 면 |
-| 컴피 2 (가운데) | 검정 패널 면 + 합판 패널 |
-| 컴피 1 (오른쪽) | 가운데 검정 패널 오버행 + 검정 패널 케이브(경사 천장·안쪽 벽) + 합판 패널(접힌 면 3개) + 오른쪽 직벽 옆벽(합판, 위에 검정 패널) |
+| `/` | 홈 |
+| `/gym/ara` | 문제 탭 (섹션 목록) |
+| `/gym/ara/sections/:sectionId` | 섹션 (예: `comp-1`) |
+| `/gym/ara/problems` | 전체 문제 목록 (`?kind=user&grade=blue&sort=new`) |
+| `/gym/ara/problems/:slug` | 문제 상세 (예: `comp-1-3`, 다음 세트부터 `comp-1-s2-3`) |
+| `/gym/ara/3d` | 3D 월드 (`?problem=` `?section=` `?holds=` `?equipment=` `?floor=`) |
+| `/login` · `/signup` · `/me` · `/u/:nickname` · `/admin` · `/about` | 로그인 · 가입 · 내 정보 · 프로필 · 관리 · 앱 정보 |
+
+예전 3D 페이지 주소(`/#comp-1`, `/?floor=1F&problem=…`)로 들어오면 `/gym/ara/3d`의 같은 화면으로 옮겨집니다.
+
+3D 화면 조작: 아래 버튼 `전체 · 컴피 3 · 컴피 2 · 컴피 1`, 전체 보기의 초록 라벨, 키보드 `Esc`(전체)·`1` `2` `3`, 드래그로 돌려 보기, 휠·핀치로 확대, 더블클릭으로 처음 시점, 홀드를 누르면 그 홀드의 문제 시트. 왼쪽 위 `닫기`로 원래 화면에 돌아갑니다.
+
+## PRD와 다르게 만든 점
+
+- PRD는 예전 3D 코드(`gym.js`의 벽 단면 `profile`, 홀드 위치 `(u, s)`, `src/build/*`)를 전제로 쓰였지만, 지금 벽 모델은 **면(facet) 목록**(`src/data/walls.js`)입니다. 그래서 홀드 위치는 `(u, s)` 대신 **면 id + 3D 좌표(m)**로 저장합니다 (`holds.facet`, `pos_x/y/z`).
+- 2D 정면도는 정면을 보는 면은 그대로 투영하고, 양 끝 옆벽(컴피 3 왼쪽, 컴피 1 오른쪽)은 높이를 지키며 경첩처럼 펼쳐 붙입니다. 꺾이는 곳은 점선, 면마다 각도 글자.
+- 같은 색 난이도 짝(보라 A·B, 회색 A·B)은 색만 보고는 구분되지 않으므로 칩에 `보A`·`회B`처럼 글자를 넣었습니다.
+- 지금 3D 모델에는 1층 컴피 벽만 있습니다. `?floor=2F`, `?equipment=`로 들어오면 "아직 없어요" 안내를 띄웁니다.
+- Docker가 없는 환경에서도 돌도록 RLS 테스트는 PGlite(브라우저·Node용 Postgres)에 Supabase `auth` 흉내를 얹어 돌립니다 (`supabase/tests/`).
 
 ## 벽 모양 고치기 (`src/data/walls.js`)
 
@@ -78,23 +95,31 @@ npm run dev
 | draw call (섹션 보기) | 15~24 (이웃 벽 포함) | 30 이하 |
 | 삼각형 수 (전체 보기) | 234 | 3,000 이하 |
 | 렌더 1회 시간 (섹션 보기 드래그) | 평균 0.4ms, CPU 4배 감속 시 1.5ms | 16.7ms (60fps) 안 |
-| 빌드 JS 크기 | gzip 약 155KB (three.js 포함) | 250KB 이하 |
+| 3D 묶음 크기 | gzip 약 160KB (three.js 포함, 누를 때만 받음) | 250KB 이하 |
 
 ## 파일 구조
 
 ```
 index.html
 src/
-  data/walls.js           벽 데이터 (정점·면·색·바닥·지붕·카메라) ← 치수는 여기만 고침
-  scene/facets.js         면 목록 → 각진 벽면 지오메트리, 접힘선
-  scene/stage.js          바닥 매트, 지붕 판, 배경(벽돌 벽·조명 기구), 조명
-  scene/materials.js      재질, 캔버스 텍스처 (합판 얼룩, 벽돌, 빛 번짐)
-  views.js                전체 보기·섹션 보기 카메라, 회전 범위 제한
-  ui.js                   버튼 바, 라벨, 주소 해시, 키보드
-  main.js                 렌더러, 장면 조립, 바뀔 때만 다시 그리기
+  main.tsx, legacyBoot.ts   앱 시작, 예전 주소 옮기기
+  app/                      React 화면 (App.tsx 경로, AppShell 아래 탭, pages/, components/, styles.css)
+  api/                      백엔드: types.ts(공통 모양), mock.ts(시연 모드), supabase.ts, fromSnapshot.ts
+  domain/                   three.js 없는 순수 계산 (난이도, 벽 면·각도, 2D 정면도, 문제 검사, 가상 세트, 계정 규칙)
+  world/                    3D 월드 (지연 로딩): createWorld.ts(API), holdMeshes.ts, views.js, scene/*
+  data/walls.js             벽 데이터 (정점·면·색·바닥·지붕·카메라) ← 치수는 여기만 고침
+scripts/                    import-procedural.ts, seed.ts
+supabase/
+  migrations/               테이블·RLS·정리 함수
+  functions/                서버 함수 (check-id, signup-by-id, login-by-id, account, _shared)
+  seed/                     개발용 가상 세트 스냅샷
+  tests/                    RLS·공유 규칙 테스트
+e2e/                        Playwright
 tasks/
-  prd-climbing-wall-base.md   요구사항 문서 (치수 추정 근거, 부록 A 형상 데이터)
-  assets/                     참고 이미지, 케이브 사진, 비교 이미지
+  prd-climbing-community.md 커뮤니티 요구사항 (지금 기준)
+  prd-climbing-wall-base.md 3D 벽 요구사항 (치수 추정 근거)
+  prd-setting-planner.md    세팅 도구 요구사항
+  assets/                   참고 이미지, 케이브 사진, 비교 이미지
 ```
 
 ## 참고 자료

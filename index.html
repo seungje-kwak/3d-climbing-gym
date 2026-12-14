@@ -3,31 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>픽스볼더 아라점 1층 컴피 벽 (비공식)</title>
-    <meta name="description" content="픽스볼더 아라점 1층 컴피 벽의 기본 형태를 참고 이미지로 추정해 만든 비공식 3D 보기" />
-    <link rel="stylesheet" href="/src/style.css" />
+    <meta name="theme-color" content="#16181b" />
+    <title>픽스볼더 아라점 커뮤니티 (비공식)</title>
+    <meta name="description" content="픽스볼더 아라점의 문제·영상·기록을 한곳에서 보는 비공식 클라이밍 커뮤니티" />
   </head>
   <body>
-    <canvas id="scene" aria-label="컴피 벽 3D 화면"></canvas>
-
-    <header class="title">
-      <h1>픽스볼더 아라점 · 1층 컴피 벽</h1>
-      <p>비공식 팬 메이드 · 치수는 참고 이미지에서 잰 추정값</p>
-    </header>
-
-    <div id="labels" class="labels"></div>
-
-    <div id="sectionBar" class="section-bar hidden">
-      <span id="sectionName" class="section-name"></span>
-      <button id="resetBtn" type="button" class="pill">시점 초기화</button>
-    </div>
-
-    <p id="hint" class="hint hidden">드래그로 돌려 보기 · 휠·핀치로 확대 · 더블클릭으로 처음 시점</p>
-
-    <nav id="viewBar" class="view-bar" aria-label="화면 선택"></nav>
-
-    <div id="loading" class="loading">벽 세우는 중…</div>
-
-    <script type="module" src="/src/main.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

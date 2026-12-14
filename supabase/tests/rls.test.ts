@@ -1,0 +1,160 @@
+// 권한 규칙(RLS) 자동 테스트 (PRD US-004, 7.9절). Supabase 대신 PGlite(브라우저·노드용 Postgres)에
+// auth 스키마 흉내(auth-stub.sql)를 깔고 실제 마이그레이션을 그대로 올려서 확인함
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+const dir = resolve(import.meta.dirname, '..');
+const A = '00000000-0000-0000-0000-00000000000a';
+const B = '00000000-0000-0000-0000-00000000000b';
+const SETTER = '00000000-0000-0000-0000-00000000000c';
+const GYM = '10000000-0000-0000-0000-000000000001';
+
+let db: PGlite;
+
+type Who = { sub?: string; amr?: string } | 'anon' | 'service';
+
+// 한 문장을 그 사용자로 실행 (트랜잭션 안에서 역할·JWT를 바꾸고 끝나면 되돌림)
+async function as<T = Record<string, unknown>>(who: Who, sql: string, params: unknown[] = []) {
+  return db.transaction(async (tx) => {
+    if (who === 'anon') {
+      await tx.query(`select set_config('request.jwt.claims', '{"role":"anon"}', true)`);
+      await tx.query('set local role anon');
+    } else if (who === 'service') {
+      await tx.query('set local role service_role');
+    } else {
+      const claims = { sub: who.sub, role: 'authenticated', amr: [{ method: who.amr ?? 'otp', timestamp: 0 }] };
+      await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims)]);
+      await tx.query('set local role authenticated');
+    }
+    return (await tx.query<T>(sql, params)).rows;
+  });
+}
+
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(readFileSync(resolve(dir, 'tests/auth-stub.sql'), 'utf8'));
+  for (const f of readdirSync(resolve(dir, 'migrations')).sort()) {
+    await db.exec(readFileSync(resolve(dir, 'migrations', f), 'utf8'));
+  }
+  await db.exec(`
+    insert into auth.users (id) values ('${A}'), ('${B}'), ('${SETTER}');
+    insert into public.gyms (id, slug, name) values ('${GYM}', 'ara', '아라점');
+    insert into public.gym_roles values ('${GYM}', '${SETTER}', 'setter');
+    insert into public.walls (id, gym_id, key, floor, name) values ('20000000-0000-0000-0000-000000000001', '${GYM}', 'comp', '1F', '컴피 벽');
+    insert into public.sections (id, gym_id, wall_id, key, idx, name, max_angle, angle_class)
+      values ('30000000-0000-0000-0000-000000000001', '${GYM}', '20000000-0000-0000-0000-000000000001', 'comp-1', 1, '컴피 1', 40, 'steep');
+    insert into public.sets (id, gym_id, section_id, set_no, source, status, set_at) values
+      ('40000000-0000-0000-0000-000000000001', '${GYM}', '30000000-0000-0000-0000-000000000001', 1, 'procedural', 'active', '2026-12-01'),
+      ('40000000-0000-0000-0000-000000000002', '${GYM}', '30000000-0000-0000-0000-000000000001', 2, 'photo', 'draft', '2026-12-14');
+    insert into public.holds (id, gym_id, set_id, section_id, key, facet, pos_x, pos_y, pos_z, size_w_cm, size_h_cm, type, color_hex, color_name) values
+      ('50000000-0000-0000-0000-000000000001', '${GYM}', '40000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', 'H1', 'C2', 14, 1, 0.2, 10, 8, 'jug', '#ff0000', '빨강'),
+      ('50000000-0000-0000-0000-000000000002', '${GYM}', '40000000-0000-0000-0000-000000000002', '30000000-0000-0000-0000-000000000001', 'H1', 'C2', 14, 1, 0.2, 10, 8, 'jug', '#ff0000', '빨강');
+    insert into public.problems (id, gym_id, wall_id, section_id, set_id, kind, slug, name, grade_id, angle_class, main_hold_type) values
+      ('60000000-0000-0000-0000-000000000001', '${GYM}', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 'official', 'comp-1-1', '컴피 1 파랑 1', 'blue', 'steep', 'jug');
+    insert into public.problem_holds values ('60000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', 'start');
+    insert into public.profiles (id, nickname) values ('${A}', '에이'), ('${B}', '비'), ('${SETTER}', '세터');
+    insert into public.accounts (user_id, login_id, internal_email) values ('${A}', 'user_a', 'a@users.invalid');
+    insert into public.login_notices (user_id, for_device, message) values ('${A}', 'dev-1', '새 기기에서 로그인했어요');
+  `);
+});
+
+describe('공개 데이터', () => {
+  it('비로그인도 암장·섹션·공개 세트·홀드·문제를 읽는다', async () => {
+    expect(await as('anon', 'select slug from gyms')).toHaveLength(1);
+    expect(await as('anon', 'select key from sections')).toHaveLength(1);
+    expect(await as('anon', 'select set_no from sets')).toEqual([{ set_no: 1 }]);
+    expect(await as('anon', 'select key from holds')).toHaveLength(1);
+    expect(await as('anon', 'select slug from problems')).toEqual([{ slug: 'comp-1-1' }]);
+    expect(await as('anon', 'select role from problem_holds')).toHaveLength(1);
+  });
+
+  it('공개 전(draft) 세트와 그 홀드는 세터만 읽는다 (비밀번호 세션)', async () => {
+    expect(await as({ sub: A }, 'select set_no from sets')).toHaveLength(1);
+    expect(await as({ sub: SETTER, amr: 'password' }, 'select set_no from sets order by set_no')).toHaveLength(2);
+    expect(await as({ sub: SETTER, amr: 'password' }, 'select key from holds')).toHaveLength(2);
+  });
+});
+
+describe('본인 행만 쓰기', () => {
+  it('남의 프로필은 고칠 수 없고, 내 프로필은 고친다', async () => {
+    const other = await as({ sub: A }, `update profiles set nickname = '해킹' where id = '${B}' returning id`);
+    expect(other).toHaveLength(0);
+    const mine = await as({ sub: A }, `update profiles set nickname = '에이2' where id = '${A}' returning nickname`);
+    expect(mine).toEqual([{ nickname: '에이2' }]);
+  });
+
+  it('남의 유저 문제는 고치거나 지울 수 없다', async () => {
+    await as(
+      { sub: A },
+      `insert into problems (id, gym_id, wall_id, section_id, set_id, kind, slug, name, proposed_grade_id, creator_id, angle_class, main_hold_type)
+       values ('70000000-0000-0000-0000-000000000001', '${GYM}', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001',
+               '40000000-0000-0000-0000-000000000001', 'user', 'u-a-1', '내 문제', 'red', '${A}', 'steep', 'jug')`,
+    );
+    expect(await as({ sub: B }, `update problems set name = 'x' where slug = 'u-a-1' returning id`)).toHaveLength(0);
+    expect(await as({ sub: B }, `delete from problems where slug = 'u-a-1' returning id`)).toHaveLength(0);
+    expect(await as({ sub: A }, `update problems set name = '고침' where slug = 'u-a-1' returning name`)).toEqual([{ name: '고침' }]);
+  });
+
+  it('남의 이름으로 유저 문제를 만들 수 없다', async () => {
+    await expect(
+      as(
+        { sub: B },
+        `insert into problems (gym_id, wall_id, section_id, set_id, kind, slug, name, proposed_grade_id, creator_id, angle_class, main_hold_type)
+         values ('${GYM}', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001',
+                 '40000000-0000-0000-0000-000000000001', 'user', 'u-fake', '가짜', 'red', '${A}', 'steep', 'jug')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it('임시 저장(draft) 유저 문제는 만든 사람만 본다', async () => {
+    await as({ sub: A }, `update problems set status = 'draft' where slug = 'u-a-1'`);
+    expect(await as({ sub: B }, `select id from problems where slug = 'u-a-1'`)).toHaveLength(0);
+    expect(await as({ sub: A }, `select id from problems where slug = 'u-a-1'`)).toHaveLength(1);
+  });
+});
+
+describe('아이디 보호 (US-005)', () => {
+  it('accounts(로그인 아이디)는 일반 사용자·비로그인이 읽을 수 없다', async () => {
+    await expect(as({ sub: A }, 'select login_id from accounts')).rejects.toThrow(/permission denied/);
+    await expect(as('anon', 'select login_id from accounts')).rejects.toThrow(/permission denied/);
+    expect(await as('service', 'select login_id from accounts')).toEqual([{ login_id: 'user_a' }]);
+  });
+
+  it('새 기기 알림은 본인만 본다', async () => {
+    expect(await as({ sub: B }, 'select id from login_notices')).toHaveLength(0);
+    expect(await as({ sub: A }, 'select id from login_notices')).toHaveLength(1);
+  });
+});
+
+describe('관리 작업은 역할 + 비밀번호 세션', () => {
+  const insertSet = `insert into sets (gym_id, section_id, set_no, source, set_at)
+    values ('${GYM}', '30000000-0000-0000-0000-000000000001', $1, 'photo', '2026-12-14') returning set_no`;
+
+  it('일반 사용자는 세트를 만들 수 없다', async () => {
+    await expect(as({ sub: A, amr: 'password' }, insertSet, [3])).rejects.toThrow(/row-level security/);
+  });
+
+  it('세터라도 아이디만으로 들어온 세션이면 거부', async () => {
+    await expect(as({ sub: SETTER, amr: 'otp' }, insertSet, [3])).rejects.toThrow(/row-level security/);
+  });
+
+  it('세터 + 비밀번호 세션이면 허용', async () => {
+    expect(await as({ sub: SETTER, amr: 'password' }, insertSet, [3])).toEqual([{ set_no: 3 }]);
+  });
+
+  it('일반 사용자는 공식 문제를 고칠 수 없다', async () => {
+    expect(await as({ sub: A, amr: 'password' }, `update problems set name = 'x' where slug = 'comp-1-1' returning id`)).toHaveLength(0);
+    expect(
+      await as({ sub: SETTER, amr: 'password' }, `update problems set name = '새 이름' where slug = 'comp-1-1' returning name`),
+    ).toEqual([{ name: '새 이름' }]);
+  });
+});
+
+describe('가입 코드는 서버만', () => {
+  it('gym_secrets는 일반 사용자·비로그인이 읽을 수 없다', async () => {
+    await expect(as('anon', 'select join_code from gym_secrets')).rejects.toThrow(/permission denied/);
+    await expect(as({ sub: A, amr: 'password' }, 'select join_code from gym_secrets')).rejects.toThrow(/permission denied/);
+  });
+});

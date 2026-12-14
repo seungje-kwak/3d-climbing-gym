@@ -1,0 +1,65 @@
+// 벽 그림 영역: 세팅 사진(있으면 기본) ↔ 정면도 전환 + "3D로 보기"
+import { useState } from 'react';
+import type { SetRow } from '../../api/types.ts';
+import type { HoldRole } from '../../domain/holds.ts';
+import type { GymView } from '../gymView.ts';
+import { SetPhoto } from './SetPhoto.tsx';
+import { WallElevation } from './WallElevation.tsx';
+import { View3DButton } from './View3DButton.tsx';
+
+export function WallView({
+  view,
+  set,
+  emphasis,
+  blink,
+  selected,
+  onHoldClick,
+  problemSlug,
+  fitTo,
+}: {
+  view: GymView;
+  set: SetRow;
+  emphasis?: Map<string, HoldRole> | null;
+  blink?: string[];
+  selected?: string | null;
+  onHoldClick?: (holdId: string) => void;
+  problemSlug?: string;
+  fitTo?: 'all' | 'emphasis';
+}) {
+  const [mode, setMode] = useState<'photo' | 'elevation'>(set.photo ? 'photo' : 'elevation');
+  const section = view.sectionById.get(set.sectionId)!;
+  const holds = view.holdsBySet.get(set.id) ?? [];
+  return (
+    <div className="wall-view">
+      {mode === 'photo' && set.photo ? (
+        <SetPhoto photo={set.photo} holds={holds} emphasis={emphasis} onHoldClick={onHoldClick} label={`${section.label} 세팅 사진`} />
+      ) : (
+        <WallElevation
+          elevation={view.elevation(set.sectionId)}
+          holds={holds}
+          emphasis={emphasis}
+          blink={blink}
+          selected={selected}
+          onHoldClick={onHoldClick}
+          fitTo={fitTo}
+          label={`${section.label} 정면도`}
+        />
+      )}
+      <div className="wall-view-bar">
+        {set.photo ? (
+          <div className="segmented" role="group" aria-label="벽 그림 고르기">
+            <button type="button" aria-pressed={mode === 'photo'} onClick={() => setMode('photo')}>
+              세팅 사진
+            </button>
+            <button type="button" aria-pressed={mode === 'elevation'} onClick={() => setMode('elevation')}>
+              정면도
+            </button>
+          </div>
+        ) : (
+          <span className="muted small">정면도 · 세팅 사진은 사진 등록 뒤에 보여요</span>
+        )}
+        <View3DButton problem={problemSlug} section={problemSlug ? undefined : set.sectionId} small />
+      </div>
+    </div>
+  );
+}

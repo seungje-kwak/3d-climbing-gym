@@ -1,6 +1,6 @@
 // 재질과 캔버스 텍스처 (외부 이미지 파일 없음)
 import * as THREE from 'three';
-import { mulberry32 } from '../util/rng.js';
+import { mulberry32 } from '../../util/rng.js';
 
 function canvas(size) {
   const c = document.createElement('canvas');
@@ -138,6 +138,7 @@ export function createMaterials(colors) {
     glow: new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
     textures: { panel, brick, glow },
     clip,
+    clipPlanes,
     colors,
   };
 }

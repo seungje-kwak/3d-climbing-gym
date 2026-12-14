@@ -1,0 +1,6200 @@
+{
+ "version": 1,
+ "gym": "ara",
+ "source": "procedural",
+ "sets": [
+  {
+   "sectionId": "comp-3",
+   "setNo": 1,
+   "source": "procedural",
+   "setAt": "2026-11-21",
+   "plannedRemovalAt": "2026-12-19",
+   "positionErrorCm": 0,
+   "holds": [
+    {
+     "key": "H1",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.282,
+      1.253,
+      4.694
+     ],
+     "rotDeg": -4,
+     "sizeWcm": 11,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H2",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.278,
+      1.932,
+      4.641
+     ],
+     "rotDeg": -26,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H3",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.278,
+      2.471,
+      4.632
+     ],
+     "rotDeg": 24,
+     "sizeWcm": 7,
+     "sizeHcm": 15,
+     "type": "pinch",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H4",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.277,
+      0.744,
+      4.616
+     ],
+     "rotDeg": -21,
+     "sizeWcm": 16,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H5",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.264,
+      1.375,
+      4.404
+     ],
+     "rotDeg": 29,
+     "sizeWcm": 11,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H6",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.256,
+      2.495,
+      4.268
+     ],
+     "rotDeg": 18,
+     "sizeWcm": 7,
+     "sizeHcm": 17,
+     "type": "pinch",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H7",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.252,
+      3.577,
+      4.206
+     ],
+     "rotDeg": -4,
+     "sizeWcm": 10,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H8",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.25,
+      2.09,
+      4.17
+     ],
+     "rotDeg": -16,
+     "sizeWcm": 6,
+     "sizeHcm": 14,
+     "type": "pinch",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H9",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.247,
+      1.718,
+      4.112
+     ],
+     "rotDeg": -11,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H10",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.246,
+      3.118,
+      4.098
+     ],
+     "rotDeg": -8,
+     "sizeWcm": 18,
+     "sizeHcm": 15,
+     "type": "sloper",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H11",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.244,
+      2.656,
+      4.059
+     ],
+     "rotDeg": -10,
+     "sizeWcm": 7,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H12",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.23,
+      1.323,
+      3.841
+     ],
+     "rotDeg": 22,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H13",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.228,
+      0.289,
+      3.802
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H14",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.228,
+      3.405,
+      3.792
+     ],
+     "rotDeg": -22,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H15",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.221,
+      2.59,
+      3.684
+     ],
+     "rotDeg": 27,
+     "sizeWcm": 28,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H16",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.217,
+      2.152,
+      3.62
+     ],
+     "rotDeg": -25,
+     "sizeWcm": 11,
+     "sizeHcm": 11,
+     "type": "pocket",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H17",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.217,
+      0.546,
+      3.617
+     ],
+     "rotDeg": 12,
+     "sizeWcm": 22,
+     "sizeHcm": 18,
+     "type": "sloper",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H18",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.21,
+      0.83,
+      3.5
+     ],
+     "rotDeg": 29,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H19",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.209,
+      1.828,
+      3.477
+     ],
+     "rotDeg": 23,
+     "sizeWcm": 6,
+     "sizeHcm": 15,
+     "type": "pinch",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H20",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.207,
+      1.142,
+      3.455
+     ],
+     "rotDeg": 5,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H21",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.206,
+      3.667,
+      3.438
+     ],
+     "rotDeg": 10,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H22",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.198,
+      2.549,
+      3.304
+     ],
+     "rotDeg": 16,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H23",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.197,
+      0.259,
+      3.279
+     ],
+     "rotDeg": -5,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H24",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.196,
+      0.526,
+      3.266
+     ],
+     "rotDeg": -5,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H25",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.196,
+      2.044,
+      3.263
+     ],
+     "rotDeg": 14,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H26",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.194,
+      3.157,
+      3.226
+     ],
+     "rotDeg": 24,
+     "sizeWcm": 28,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H27",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.19,
+      0.791,
+      3.163
+     ],
+     "rotDeg": 19,
+     "sizeWcm": 7,
+     "sizeHcm": 15,
+     "type": "pinch",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H28",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.188,
+      1.42,
+      3.137
+     ],
+     "rotDeg": 7,
+     "sizeWcm": 20,
+     "sizeHcm": 17,
+     "type": "sloper",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H29",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.175,
+      3.03,
+      2.922
+     ],
+     "rotDeg": 8,
+     "sizeWcm": 15,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H30",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.163,
+      3.309,
+      2.713
+     ],
+     "rotDeg": 6,
+     "sizeWcm": 31,
+     "sizeHcm": 6,
+     "type": "rail",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H31",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.158,
+      3.563,
+      2.632
+     ],
+     "rotDeg": 8,
+     "sizeWcm": 39,
+     "sizeHcm": 29,
+     "type": "macro",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H32",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.15,
+      2.84,
+      2.503
+     ],
+     "rotDeg": 4,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H33",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.15,
+      0.346,
+      2.5
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H34",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.144,
+      4.127,
+      2.405
+     ],
+     "rotDeg": 7,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H35",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.144,
+      3.385,
+      2.392
+     ],
+     "rotDeg": -18,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H36",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.132,
+      0.495,
+      2.195
+     ],
+     "rotDeg": 8,
+     "sizeWcm": 27,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H37",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.13,
+      3.618,
+      2.16
+     ],
+     "rotDeg": 30,
+     "sizeWcm": 9,
+     "sizeHcm": 20,
+     "type": "pinch",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H38",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.119,
+      0.924,
+      1.982
+     ],
+     "rotDeg": 14,
+     "sizeWcm": 7,
+     "sizeHcm": 16,
+     "type": "pinch",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H39",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.114,
+      3.277,
+      1.894
+     ],
+     "rotDeg": 15,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H40",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.113,
+      3.939,
+      1.884
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 17,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H41",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.112,
+      2.136,
+      1.86
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 17,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H42",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.103,
+      3.454,
+      1.712
+     ],
+     "rotDeg": 3,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H43",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.097,
+      4.022,
+      1.618
+     ],
+     "rotDeg": 14,
+     "sizeWcm": 7,
+     "sizeHcm": 16,
+     "type": "pinch",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H44",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.093,
+      1.033,
+      1.548
+     ],
+     "rotDeg": -13,
+     "sizeWcm": 7,
+     "sizeHcm": 16,
+     "type": "pinch",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H45",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.092,
+      1.612,
+      1.536
+     ],
+     "rotDeg": 25,
+     "sizeWcm": 5,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H46",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.089,
+      2.787,
+      1.491
+     ],
+     "rotDeg": 23,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H47",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.086,
+      3.599,
+      1.432
+     ],
+     "rotDeg": 25,
+     "sizeWcm": 9,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H48",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.079,
+      0.325,
+      1.324
+     ],
+     "rotDeg": -23,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H49",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.076,
+      4.07,
+      1.265
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H50",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.074,
+      2.332,
+      1.233
+     ],
+     "rotDeg": -11,
+     "sizeWcm": 30,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H51",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.074,
+      1.833,
+      1.231
+     ],
+     "rotDeg": 10,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H52",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.07,
+      3.112,
+      1.168
+     ],
+     "rotDeg": -10,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H53",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.066,
+      3.763,
+      1.107
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H54",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.06,
+      2.138,
+      0.999
+     ],
+     "rotDeg": -18,
+     "sizeWcm": 7,
+     "sizeHcm": 17,
+     "type": "pinch",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H55",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.059,
+      0.777,
+      0.99
+     ],
+     "rotDeg": -19,
+     "sizeWcm": 24,
+     "sizeHcm": 20,
+     "type": "sloper",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H56",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.051,
+      2.52,
+      0.848
+     ],
+     "rotDeg": 22,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H57",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.043,
+      1.495,
+      0.716
+     ],
+     "rotDeg": 22,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H58",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.036,
+      3.439,
+      0.597
+     ],
+     "rotDeg": -29,
+     "sizeWcm": 37,
+     "sizeHcm": 27,
+     "type": "macro",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H59",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.036,
+      3.142,
+      0.597
+     ],
+     "rotDeg": 9,
+     "sizeWcm": 21,
+     "sizeHcm": 18,
+     "type": "sloper",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H60",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.03,
+      2.59,
+      0.502
+     ],
+     "rotDeg": 16,
+     "sizeWcm": 15,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H61",
+     "kind": "hold",
+     "facet": "SL",
+     "pos": [
+      -0.016,
+      2.796,
+      0.262
+     ],
+     "rotDeg": -21,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H62",
+     "kind": "hold",
+     "facet": "S3",
+     "pos": [
+      0.048,
+      2.164,
+      0
+     ],
+     "rotDeg": -7,
+     "sizeWcm": 8,
+     "sizeHcm": 18,
+     "type": "pinch",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H63",
+     "kind": "hold",
+     "facet": "S3",
+     "pos": [
+      0.063,
+      0.996,
+      0
+     ],
+     "rotDeg": -27,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H64",
+     "kind": "hold",
+     "facet": "S3",
+     "pos": [
+      0.073,
+      3.077,
+      0
+     ],
+     "rotDeg": 24,
+     "sizeWcm": 8,
+     "sizeHcm": 17,
+     "type": "pinch",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H65",
+     "kind": "hold",
+     "facet": "S3",
+     "pos": [
+      0.096,
+      0.468,
+      0
+     ],
+     "rotDeg": -13,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H66",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      0.2,
+      4.042,
+      0.019
+     ],
+     "rotDeg": 8,
+     "sizeWcm": 16,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H67",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      0.543,
+      2.579,
+      0.045
+     ],
+     "rotDeg": 28,
+     "sizeWcm": 20,
+     "sizeHcm": 14,
+     "type": "jug",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H68",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      0.561,
+      0.455,
+      0.026
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H69",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      0.722,
+      1.295,
+      0.054
+     ],
+     "rotDeg": -12,
+     "sizeWcm": 9,
+     "sizeHcm": 9,
+     "type": "pocket",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H70",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      0.818,
+      4.179,
+      0.222
+     ],
+     "rotDeg": 16,
+     "sizeWcm": 19,
+     "sizeHcm": 16,
+     "type": "sloper",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H71",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      1.012,
+      2.817,
+      0.103
+     ],
+     "rotDeg": 15,
+     "sizeWcm": 18,
+     "sizeHcm": 15,
+     "type": "sloper",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H72",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      1.142,
+      2.614,
+      0.116
+     ],
+     "rotDeg": -21,
+     "sizeWcm": 30,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H73",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      1.232,
+      1.265,
+      0.114
+     ],
+     "rotDeg": 2,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H74",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      1.321,
+      1.783,
+      0.129
+     ],
+     "rotDeg": 30,
+     "sizeWcm": 27,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H75",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      1.564,
+      2.176,
+      0.162
+     ],
+     "rotDeg": -20,
+     "sizeWcm": 17,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H76",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      1.678,
+      2.445,
+      0.178
+     ],
+     "rotDeg": 27,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H77",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      1.778,
+      3.982,
+      0.526
+     ],
+     "rotDeg": 7,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H78",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      1.832,
+      2.968,
+      0.303
+     ],
+     "rotDeg": 16,
+     "sizeWcm": 29,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H79",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      1.866,
+      3.676,
+      0.485
+     ],
+     "rotDeg": 9,
+     "sizeWcm": 14,
+     "sizeHcm": 9,
+     "type": "jug",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H80",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      1.944,
+      1.572,
+      0.201
+     ],
+     "rotDeg": -19,
+     "sizeWcm": 26,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H81",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      2.074,
+      3.801,
+      0.591
+     ],
+     "rotDeg": 5,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H82",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      2.101,
+      0.898,
+      0.213
+     ],
+     "rotDeg": 18,
+     "sizeWcm": 25,
+     "sizeHcm": 4,
+     "type": "rail",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H83",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      2.115,
+      2.712,
+      0.345
+     ],
+     "rotDeg": -16,
+     "sizeWcm": 27,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H84",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      2.189,
+      1.894,
+      0.233
+     ],
+     "rotDeg": -18,
+     "sizeWcm": 8,
+     "sizeHcm": 18,
+     "type": "pinch",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H85",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      2.254,
+      4.318,
+      0.781
+     ],
+     "rotDeg": -22,
+     "sizeWcm": 7,
+     "sizeHcm": 16,
+     "type": "pinch",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H86",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      2.382,
+      2.735,
+      0.448
+     ],
+     "rotDeg": 11,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H87",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      2.382,
+      2.271,
+      0.337
+     ],
+     "rotDeg": -21,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H88",
+     "kind": "hold",
+     "facet": "A3",
+     "pos": [
+      2.507,
+      0.444,
+      0.155
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H89",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      2.513,
+      1.572,
+      0.268
+     ],
+     "rotDeg": 20,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H90",
+     "kind": "hold",
+     "facet": "A2",
+     "pos": [
+      2.82,
+      1.209,
+      0.301
+     ],
+     "rotDeg": 21,
+     "sizeWcm": 9,
+     "sizeHcm": 9,
+     "type": "pocket",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H91",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      2.828,
+      1.972,
+      0.429
+     ],
+     "rotDeg": 7,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H92",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      2.851,
+      2.637,
+      0.596
+     ],
+     "rotDeg": 20,
+     "sizeWcm": 20,
+     "sizeHcm": 17,
+     "type": "sloper",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H93",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      2.955,
+      1.74,
+      0.42
+     ],
+     "rotDeg": -17,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H94",
+     "kind": "hold",
+     "facet": "A3",
+     "pos": [
+      2.985,
+      0.757,
+      0.265
+     ],
+     "rotDeg": -14,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H95",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      3.003,
+      2.184,
+      0.543
+     ],
+     "rotDeg": -19,
+     "sizeWcm": 12,
+     "sizeHcm": 12,
+     "type": "pocket",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H96",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      3.008,
+      3.092,
+      0.763
+     ],
+     "rotDeg": 27,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H97",
+     "kind": "hold",
+     "facet": "A3",
+     "pos": [
+      3.034,
+      0.512,
+      0.179
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H98",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      3.047,
+      3.377,
+      0.846
+     ],
+     "rotDeg": -5,
+     "sizeWcm": 6,
+     "sizeHcm": 14,
+     "type": "pinch",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H99",
+     "kind": "hold",
+     "facet": "A3",
+     "pos": [
+      3.247,
+      0.892,
+      0.312
+     ],
+     "rotDeg": -26,
+     "sizeWcm": 7,
+     "sizeHcm": 17,
+     "type": "pinch",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H100",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      3.276,
+      3.832,
+      1.038
+     ],
+     "rotDeg": 26,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H101",
+     "kind": "hold",
+     "facet": "A3",
+     "pos": [
+      3.329,
+      0.359,
+      0.126
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H102",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      3.37,
+      3.163,
+      0.913
+     ],
+     "rotDeg": 15,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H103",
+     "kind": "hold",
+     "facet": "A1",
+     "pos": [
+      3.464,
+      3.535,
+      1.036
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H104",
+     "kind": "hold",
+     "facet": "A3",
+     "pos": [
+      3.479,
+      0.593,
+      0.208
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H105",
+     "kind": "hold",
+     "facet": "A3",
+     "pos": [
+      3.507,
+      0.82,
+      0.287
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H106",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      3.69,
+      1.193,
+      0.411
+     ],
+     "rotDeg": 24,
+     "sizeWcm": 20,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H107",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      3.799,
+      2.218,
+      0.749
+     ],
+     "rotDeg": 25,
+     "sizeWcm": 26,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H108",
+     "kind": "hold",
+     "facet": "A3",
+     "pos": [
+      3.824,
+      0.591,
+      0.207
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H109",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      3.975,
+      2.86,
+      0.959
+     ],
+     "rotDeg": 21,
+     "sizeWcm": 12,
+     "sizeHcm": 12,
+     "type": "pocket",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H110",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      3.997,
+      1.216,
+      0.417
+     ],
+     "rotDeg": -28,
+     "sizeWcm": 12,
+     "sizeHcm": 5,
+     "type": "crimp",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H111",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      4.03,
+      1.619,
+      0.55
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H112",
+     "kind": "hold",
+     "facet": "A3",
+     "pos": [
+      4.076,
+      0.446,
+      0.156
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H113",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      4.089,
+      2.56,
+      0.86
+     ],
+     "rotDeg": -3,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H114",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      4.492,
+      1.049,
+      0.359
+     ],
+     "rotDeg": 7,
+     "sizeWcm": 20,
+     "sizeHcm": 14,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H115",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      4.56,
+      1.802,
+      0.607
+     ],
+     "rotDeg": -22,
+     "sizeWcm": 10,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H116",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      4.66,
+      2.947,
+      0.984
+     ],
+     "rotDeg": 12,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H117",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      4.877,
+      2.641,
+      0.882
+     ],
+     "rotDeg": -8,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H118",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      4.928,
+      1.854,
+      0.621
+     ],
+     "rotDeg": 6,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H119",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      5.121,
+      1.201,
+      0.405
+     ],
+     "rotDeg": 12,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H120",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      5.175,
+      1.923,
+      0.643
+     ],
+     "rotDeg": -13,
+     "sizeWcm": 16,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H121",
+     "kind": "volume",
+     "facet": "G1",
+     "pos": [
+      5.841,
+      0.831,
+      0.278
+     ],
+     "rotDeg": 12,
+     "sizeWcm": 52,
+     "sizeHcm": 43,
+     "type": "volume",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H122",
+     "kind": "hold",
+     "facet": "G1",
+     "pos": [
+      6.106,
+      0.337,
+      0.114
+     ],
+     "rotDeg": -3,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    }
+   ],
+   "problems": [
+    {
+     "slug": "comp-3-1",
+     "name": "컴피 3 흰색 1",
+     "gradeId": "white",
+     "setterName": "세터",
+     "styleTags": [
+      "핀치",
+      "코디네이션"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H44",
+       "role": "start"
+      },
+      {
+       "key": "H38",
+       "role": "start"
+      },
+      {
+       "key": "H57",
+       "role": "hand"
+      },
+      {
+       "key": "H62",
+       "role": "hand"
+      },
+      {
+       "key": "H64",
+       "role": "hand"
+      },
+      {
+       "key": "H58",
+       "role": "hand"
+      },
+      {
+       "key": "H66",
+       "role": "top"
+      },
+      {
+       "key": "H13",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "pinch",
+     "angleClass": "overhang"
+    },
+    {
+     "slug": "comp-3-2",
+     "name": "컴피 3 노랑 1",
+     "gradeId": "yellow",
+     "setterName": "세터",
+     "styleTags": [],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H82",
+       "role": "start"
+      },
+      {
+       "key": "H74",
+       "role": "hand"
+      },
+      {
+       "key": "H67",
+       "role": "hand"
+      },
+      {
+       "key": "H59",
+       "role": "hand"
+      },
+      {
+       "key": "H42",
+       "role": "hand"
+      },
+      {
+       "key": "H49",
+       "role": "top"
+      },
+      {
+       "key": "H97",
+       "role": "foot"
+      },
+      {
+       "key": "H88",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "overhang"
+    },
+    {
+     "slug": "comp-3-3",
+     "name": "컴피 3 파랑 1",
+     "gradeId": "blue",
+     "setterName": "세터",
+     "styleTags": [],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H4",
+       "role": "start"
+      },
+      {
+       "key": "H20",
+       "role": "hand"
+      },
+      {
+       "key": "H8",
+       "role": "hand"
+      },
+      {
+       "key": "H6",
+       "role": "hand"
+      },
+      {
+       "key": "H26",
+       "role": "hand"
+      },
+      {
+       "key": "H37",
+       "role": "hand"
+      },
+      {
+       "key": "H34",
+       "role": "top"
+      },
+      {
+       "key": "H68",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "overhang"
+    },
+    {
+     "slug": "comp-3-4",
+     "name": "컴피 3 보라 A 1",
+     "gradeId": "purple-a",
+     "setterName": "세터",
+     "styleTags": [],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H90",
+       "role": "start"
+      },
+      {
+       "key": "H95",
+       "role": "hand"
+      },
+      {
+       "key": "H92",
+       "role": "hand"
+      },
+      {
+       "key": "H98",
+       "role": "hand"
+      },
+      {
+       "key": "H81",
+       "role": "top"
+      },
+      {
+       "key": "H104",
+       "role": "foot"
+      },
+      {
+       "key": "H101",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "pocket",
+     "angleClass": "overhang"
+    },
+    {
+     "slug": "comp-3-5",
+     "name": "컴피 3 보라 A 2",
+     "gradeId": "purple-a",
+     "setterName": "세터",
+     "styleTags": [
+      "크림피"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H5",
+       "role": "start"
+      },
+      {
+       "key": "H1",
+       "role": "start"
+      },
+      {
+       "key": "H16",
+       "role": "hand"
+      },
+      {
+       "key": "H15",
+       "role": "hand"
+      },
+      {
+       "key": "H30",
+       "role": "hand"
+      },
+      {
+       "key": "H40",
+       "role": "top"
+      },
+      {
+       "key": "H33",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "crimp",
+     "angleClass": "overhang"
+    },
+    {
+     "slug": "comp-3-6",
+     "name": "컴피 3 회색 B 1",
+     "gradeId": "gray-b",
+     "setterName": "세터",
+     "styleTags": [
+      "크림피"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H110",
+       "role": "start"
+      },
+      {
+       "key": "H115",
+       "role": "hand"
+      },
+      {
+       "key": "H107",
+       "role": "hand"
+      },
+      {
+       "key": "H109",
+       "role": "hand"
+      },
+      {
+       "key": "H100",
+       "role": "top"
+      },
+      {
+       "key": "H105",
+       "role": "foot"
+      },
+      {
+       "key": "H112",
+       "role": "foot"
+      },
+      {
+       "key": "H108",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "crimp",
+     "angleClass": "overhang"
+    }
+   ]
+  },
+  {
+   "sectionId": "comp-2",
+   "setNo": 1,
+   "source": "procedural",
+   "setAt": "2026-11-28",
+   "plannedRemovalAt": "2026-12-26",
+   "positionErrorCm": 0,
+   "holds": [
+    {
+     "key": "H1",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      4.957,
+      3.305,
+      1.076
+     ],
+     "rotDeg": -13,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H2",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      5.04,
+      3.769,
+      1.191
+     ],
+     "rotDeg": -25,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H3",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      5.217,
+      2.933,
+      0.945
+     ],
+     "rotDeg": 29,
+     "sizeWcm": 9,
+     "sizeHcm": 9,
+     "type": "pocket",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H4",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      5.611,
+      2.999,
+      0.915
+     ],
+     "rotDeg": 25,
+     "sizeWcm": 15,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H5",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      5.618,
+      3.522,
+      1.055
+     ],
+     "rotDeg": -29,
+     "sizeWcm": 9,
+     "sizeHcm": 3,
+     "type": "crimp",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H6",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      5.62,
+      2.648,
+      0.82
+     ],
+     "rotDeg": -12,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H7",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      5.855,
+      2.552,
+      0.766
+     ],
+     "rotDeg": -7,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H8",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      5.93,
+      4.149,
+      1.186
+     ],
+     "rotDeg": 27,
+     "sizeWcm": 7,
+     "sizeHcm": 17,
+     "type": "pinch",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H9",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      6.43,
+      3.353,
+      0.912
+     ],
+     "rotDeg": 23,
+     "sizeWcm": 8,
+     "sizeHcm": 17,
+     "type": "pinch",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H10",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      6.442,
+      0.716,
+      0.202
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H11",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      6.577,
+      1.135,
+      0.298
+     ],
+     "rotDeg": 30,
+     "sizeWcm": 6,
+     "sizeHcm": 14,
+     "type": "pinch",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H12",
+     "kind": "volume",
+     "facet": "G2",
+     "pos": [
+      6.633,
+      3.977,
+      1.055
+     ],
+     "rotDeg": 14,
+     "sizeWcm": 64,
+     "sizeHcm": 53,
+     "type": "volume",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H13",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      6.71,
+      2.672,
+      0.695
+     ],
+     "rotDeg": -22,
+     "sizeWcm": 32,
+     "sizeHcm": 6,
+     "type": "rail",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H14",
+     "kind": "hold",
+     "facet": "G2",
+     "pos": [
+      6.725,
+      2.964,
+      0.772
+     ],
+     "rotDeg": 28,
+     "sizeWcm": 17,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H15",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      6.908,
+      0.765,
+      0.187
+     ],
+     "rotDeg": -26,
+     "sizeWcm": 38,
+     "sizeHcm": 28,
+     "type": "macro",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H16",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.122,
+      1.615,
+      0.395
+     ],
+     "rotDeg": -26,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H17",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.414,
+      0.595,
+      0.145
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H18",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.439,
+      1.237,
+      0.302
+     ],
+     "rotDeg": 22,
+     "sizeWcm": 20,
+     "sizeHcm": 17,
+     "type": "sloper",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H19",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.461,
+      3.617,
+      0.884
+     ],
+     "rotDeg": -14,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H20",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.563,
+      3.156,
+      0.772
+     ],
+     "rotDeg": 28,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H21",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.649,
+      1.631,
+      0.399
+     ],
+     "rotDeg": -10,
+     "sizeWcm": 7,
+     "sizeHcm": 16,
+     "type": "pinch",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H22",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.654,
+      0.837,
+      0.204
+     ],
+     "rotDeg": -19,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H23",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.658,
+      0.581,
+      0.142
+     ],
+     "rotDeg": -29,
+     "sizeWcm": 24,
+     "sizeHcm": 20,
+     "type": "sloper",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H24",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.704,
+      2.376,
+      0.581
+     ],
+     "rotDeg": -7,
+     "sizeWcm": 9,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H25",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.897,
+      0.726,
+      0.178
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H26",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.901,
+      1.705,
+      0.417
+     ],
+     "rotDeg": -14,
+     "sizeWcm": 10,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H27",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      7.981,
+      0.312,
+      0.076
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H28",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.081,
+      2.002,
+      0.489
+     ],
+     "rotDeg": -23,
+     "sizeWcm": 46,
+     "sizeHcm": 34,
+     "type": "macro",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H29",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.149,
+      3.761,
+      0.919
+     ],
+     "rotDeg": 24,
+     "sizeWcm": 26,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H30",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.151,
+      2.384,
+      0.583
+     ],
+     "rotDeg": 13,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H31",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.16,
+      3.49,
+      0.853
+     ],
+     "rotDeg": -18,
+     "sizeWcm": 15,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H32",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.211,
+      1.42,
+      0.347
+     ],
+     "rotDeg": -13,
+     "sizeWcm": 11,
+     "sizeHcm": 11,
+     "type": "pocket",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H33",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.216,
+      3.196,
+      0.781
+     ],
+     "rotDeg": -26,
+     "sizeWcm": 10,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H34",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.253,
+      0.294,
+      0.072
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 22,
+     "sizeHcm": 19,
+     "type": "sloper",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H35",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.31,
+      1.076,
+      0.263
+     ],
+     "rotDeg": 24,
+     "sizeWcm": 6,
+     "sizeHcm": 14,
+     "type": "pinch",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H36",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.345,
+      3.994,
+      0.976
+     ],
+     "rotDeg": 5,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H37",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.391,
+      3.681,
+      0.9
+     ],
+     "rotDeg": -1,
+     "sizeWcm": 26,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H38",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.49,
+      2.81,
+      0.687
+     ],
+     "rotDeg": 16,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H39",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.527,
+      1.426,
+      0.349
+     ],
+     "rotDeg": 20,
+     "sizeWcm": 11,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H40",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.666,
+      3.497,
+      0.855
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 24,
+     "sizeHcm": 21,
+     "type": "sloper",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H41",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.751,
+      4.001,
+      0.978
+     ],
+     "rotDeg": 3,
+     "sizeWcm": 11,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H42",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.788,
+      2.408,
+      0.589
+     ],
+     "rotDeg": 7,
+     "sizeWcm": 8,
+     "sizeHcm": 19,
+     "type": "pinch",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H43",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.79,
+      2.958,
+      0.723
+     ],
+     "rotDeg": 5,
+     "sizeWcm": 35,
+     "sizeHcm": 26,
+     "type": "macro",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H44",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.843,
+      1.299,
+      0.318
+     ],
+     "rotDeg": -8,
+     "sizeWcm": 7,
+     "sizeHcm": 16,
+     "type": "pinch",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H45",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.93,
+      4.168,
+      1.019
+     ],
+     "rotDeg": 13,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H46",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      8.977,
+      0.637,
+      0.156
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H47",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.033,
+      2.911,
+      0.712
+     ],
+     "rotDeg": 20,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H48",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.101,
+      0.328,
+      0.08
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H49",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.244,
+      1.836,
+      0.449
+     ],
+     "rotDeg": 29,
+     "sizeWcm": 20,
+     "sizeHcm": 17,
+     "type": "sloper",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H50",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.252,
+      4.105,
+      1.003
+     ],
+     "rotDeg": 16,
+     "sizeWcm": 20,
+     "sizeHcm": 17,
+     "type": "sloper",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H51",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.314,
+      2.371,
+      0.579
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 26,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H52",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.418,
+      2.603,
+      0.636
+     ],
+     "rotDeg": -12,
+     "sizeWcm": 32,
+     "sizeHcm": 6,
+     "type": "rail",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H53",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.453,
+      3.572,
+      0.873
+     ],
+     "rotDeg": 5,
+     "sizeWcm": 17,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H54",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.492,
+      3.258,
+      0.796
+     ],
+     "rotDeg": -15,
+     "sizeWcm": 25,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H55",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.499,
+      1.833,
+      0.448
+     ],
+     "rotDeg": -21,
+     "sizeWcm": 17,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H56",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.499,
+      3.983,
+      0.974
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 18,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H57",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.539,
+      0.901,
+      0.22
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H58",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.639,
+      1.413,
+      0.345
+     ],
+     "rotDeg": -5,
+     "sizeWcm": 15,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H59",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.693,
+      2.059,
+      0.503
+     ],
+     "rotDeg": 13,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H60",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.714,
+      1.649,
+      0.403
+     ],
+     "rotDeg": 2,
+     "sizeWcm": 35,
+     "sizeHcm": 6,
+     "type": "rail",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H61",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.725,
+      0.574,
+      0.14
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H62",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.764,
+      2.726,
+      0.666
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 12,
+     "sizeHcm": 5,
+     "type": "crimp",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H63",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.891,
+      1.007,
+      0.246
+     ],
+     "rotDeg": 21,
+     "sizeWcm": 20,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H64",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      9.932,
+      4.2,
+      1.027
+     ],
+     "rotDeg": -23,
+     "sizeWcm": 22,
+     "sizeHcm": 19,
+     "type": "sloper",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H65",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      10.023,
+      0.536,
+      0.131
+     ],
+     "rotDeg": 10,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H66",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      10.079,
+      3.044,
+      0.744
+     ],
+     "rotDeg": -26,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H67",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      10.085,
+      3.876,
+      0.947
+     ],
+     "rotDeg": 19,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H68",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      10.152,
+      1.211,
+      0.296
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H69",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      10.165,
+      2.065,
+      0.505
+     ],
+     "rotDeg": 5,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H70",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      10.308,
+      2.659,
+      0.65
+     ],
+     "rotDeg": 26,
+     "sizeWcm": 20,
+     "sizeHcm": 17,
+     "type": "sloper",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H71",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      10.373,
+      4.063,
+      0.993
+     ],
+     "rotDeg": 7,
+     "sizeWcm": 24,
+     "sizeHcm": 20,
+     "type": "sloper",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H72",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      10.396,
+      3.362,
+      0.822
+     ],
+     "rotDeg": 28,
+     "sizeWcm": 11,
+     "sizeHcm": 11,
+     "type": "pocket",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H73",
+     "kind": "hold",
+     "facet": "B",
+     "pos": [
+      10.45,
+      2.457,
+      0.601
+     ],
+     "rotDeg": -29,
+     "sizeWcm": 11,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    }
+   ],
+   "problems": [
+    {
+     "slug": "comp-2-1",
+     "name": "컴피 2 흰색 1",
+     "gradeId": "white",
+     "setterName": "세터",
+     "styleTags": [
+      "지구력"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H63",
+       "role": "start"
+      },
+      {
+       "key": "H55",
+       "role": "hand"
+      },
+      {
+       "key": "H52",
+       "role": "hand"
+      },
+      {
+       "key": "H47",
+       "role": "hand"
+      },
+      {
+       "key": "H53",
+       "role": "hand"
+      },
+      {
+       "key": "H67",
+       "role": "top"
+      },
+      {
+       "key": "H61",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "overhang"
+    },
+    {
+     "slug": "comp-2-2",
+     "name": "컴피 2 노랑 1",
+     "gradeId": "yellow",
+     "setterName": "세터",
+     "styleTags": [
+      "핀치"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H35",
+       "role": "start"
+      },
+      {
+       "key": "H49",
+       "role": "hand"
+      },
+      {
+       "key": "H42",
+       "role": "hand"
+      },
+      {
+       "key": "H43",
+       "role": "hand"
+      },
+      {
+       "key": "H37",
+       "role": "top"
+      },
+      {
+       "key": "H48",
+       "role": "foot"
+      },
+      {
+       "key": "H25",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "pinch",
+     "angleClass": "overhang"
+    },
+    {
+     "slug": "comp-2-3",
+     "name": "컴피 2 파랑 1",
+     "gradeId": "blue",
+     "setterName": "세터",
+     "styleTags": [],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H18",
+       "role": "start"
+      },
+      {
+       "key": "H28",
+       "role": "hand"
+      },
+      {
+       "key": "H38",
+       "role": "hand"
+      },
+      {
+       "key": "H31",
+       "role": "hand"
+      },
+      {
+       "key": "H36",
+       "role": "top"
+      },
+      {
+       "key": "H10",
+       "role": "foot"
+      },
+      {
+       "key": "H17",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "overhang"
+    },
+    {
+     "slug": "comp-2-4",
+     "name": "컴피 2 빨강 1",
+     "gradeId": "red",
+     "setterName": "세터",
+     "styleTags": [],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H58",
+       "role": "start"
+      },
+      {
+       "key": "H59",
+       "role": "hand"
+      },
+      {
+       "key": "H70",
+       "role": "hand"
+      },
+      {
+       "key": "H54",
+       "role": "hand"
+      },
+      {
+       "key": "H50",
+       "role": "top"
+      },
+      {
+       "key": "H68",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "overhang"
+    },
+    {
+     "slug": "comp-2-5",
+     "name": "컴피 2 보라 B 1",
+     "gradeId": "purple-b",
+     "setterName": "세터",
+     "styleTags": [
+      "발 기술"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H39",
+       "role": "start"
+      },
+      {
+       "key": "H30",
+       "role": "hand"
+      },
+      {
+       "key": "H33",
+       "role": "hand"
+      },
+      {
+       "key": "H40",
+       "role": "hand"
+      },
+      {
+       "key": "H56",
+       "role": "top"
+      },
+      {
+       "key": "H46",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "overhang"
+    },
+    {
+     "slug": "comp-2-6",
+     "name": "컴피 2 회색 B 1",
+     "gradeId": "gray-b",
+     "setterName": "세터",
+     "styleTags": [
+      "발 기술"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H44",
+       "role": "start"
+      },
+      {
+       "key": "H60",
+       "role": "hand"
+      },
+      {
+       "key": "H51",
+       "role": "hand"
+      },
+      {
+       "key": "H62",
+       "role": "hand"
+      },
+      {
+       "key": "H66",
+       "role": "hand"
+      },
+      {
+       "key": "H72",
+       "role": "hand"
+      },
+      {
+       "key": "H64",
+       "role": "top"
+      },
+      {
+       "key": "H57",
+       "role": "foot"
+      },
+      {
+       "key": "H27",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "rail",
+     "angleClass": "overhang"
+    }
+   ]
+  },
+  {
+   "sectionId": "comp-1",
+   "setNo": 1,
+   "source": "procedural",
+   "setAt": "2026-12-05",
+   "plannedRemovalAt": "2027-01-02",
+   "positionErrorCm": 0,
+   "holds": [
+    {
+     "key": "H1",
+     "kind": "hold",
+     "facet": "CV_L1",
+     "pos": [
+      10.345,
+      0.805,
+      0.098
+     ],
+     "rotDeg": -21,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H2",
+     "kind": "hold",
+     "facet": "CV_L2",
+     "pos": [
+      10.347,
+      0.284,
+      -0.246
+     ],
+     "rotDeg": 9,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H3",
+     "kind": "hold",
+     "facet": "CV_L1",
+     "pos": [
+      10.475,
+      1.064,
+      -0.101
+     ],
+     "rotDeg": -14,
+     "sizeWcm": 20,
+     "sizeHcm": 14,
+     "type": "jug",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H4",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      10.6,
+      0.311,
+      -0.35
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H5",
+     "kind": "hold",
+     "facet": "CV_L1",
+     "pos": [
+      10.605,
+      1.391,
+      -0.225
+     ],
+     "rotDeg": -11,
+     "sizeWcm": 31,
+     "sizeHcm": 6,
+     "type": "rail",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H6",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      10.714,
+      0.581,
+      -0.35
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H7",
+     "kind": "hold",
+     "facet": "CV_T2",
+     "pos": [
+      10.871,
+      1.769,
+      -0.058
+     ],
+     "rotDeg": 27,
+     "sizeWcm": 16,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H8",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      11.014,
+      2.284,
+      0.549
+     ],
+     "rotDeg": -10,
+     "sizeWcm": 45,
+     "sizeHcm": 33,
+     "type": "macro",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H9",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      11.086,
+      0.568,
+      -0.35
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H10",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      11.166,
+      1.222,
+      -0.35
+     ],
+     "rotDeg": 25,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H11",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      11.22,
+      0.972,
+      -0.35
+     ],
+     "rotDeg": 17,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H12",
+     "kind": "hold",
+     "facet": "CV_T2",
+     "pos": [
+      11.243,
+      1.923,
+      0.207
+     ],
+     "rotDeg": 16,
+     "sizeWcm": 7,
+     "sizeHcm": 17,
+     "type": "pinch",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H13",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      11.294,
+      4.16,
+      1.012
+     ],
+     "rotDeg": 12,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H14",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      11.294,
+      3.066,
+      0.738
+     ],
+     "rotDeg": 13,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H15",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      11.363,
+      2.633,
+      0.628
+     ],
+     "rotDeg": -10,
+     "sizeWcm": 33,
+     "sizeHcm": 6,
+     "type": "rail",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H16",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      11.468,
+      0.257,
+      -0.35
+     ],
+     "rotDeg": 28,
+     "sizeWcm": 15,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H17",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      11.6,
+      1.375,
+      -0.35
+     ],
+     "rotDeg": -23,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H18",
+     "kind": "hold",
+     "facet": "CV_T2",
+     "pos": [
+      11.71,
+      1.847,
+      0.076
+     ],
+     "rotDeg": 16,
+     "sizeWcm": 14,
+     "sizeHcm": 9,
+     "type": "jug",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H19",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      11.729,
+      2.81,
+      0.662
+     ],
+     "rotDeg": -10,
+     "sizeWcm": 10,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H20",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      11.795,
+      3.716,
+      0.888
+     ],
+     "rotDeg": 5,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H21",
+     "kind": "hold",
+     "facet": "CV_T1",
+     "pos": [
+      11.853,
+      1.969,
+      0.276
+     ],
+     "rotDeg": -23,
+     "sizeWcm": 15,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H22",
+     "kind": "hold",
+     "facet": "CV_T2",
+     "pos": [
+      11.971,
+      1.665,
+      -0.237
+     ],
+     "rotDeg": -26,
+     "sizeWcm": 7,
+     "sizeHcm": 17,
+     "type": "pinch",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H23",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      12.001,
+      3.234,
+      0.761
+     ],
+     "rotDeg": 9,
+     "sizeWcm": 19,
+     "sizeHcm": 16,
+     "type": "sloper",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H24",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      12.048,
+      3.479,
+      0.822
+     ],
+     "rotDeg": 27,
+     "sizeWcm": 28,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H25",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      12.071,
+      2.247,
+      0.512
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 12,
+     "sizeHcm": 5,
+     "type": "crimp",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H26",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      12.119,
+      0.978,
+      -0.35
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H27",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      12.137,
+      3.947,
+      0.929
+     ],
+     "rotDeg": -26,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H28",
+     "kind": "hold",
+     "facet": "CV_T2",
+     "pos": [
+      12.273,
+      1.711,
+      -0.159
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 16,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H29",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      12.31,
+      1.326,
+      -0.35
+     ],
+     "rotDeg": -28,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H30",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      12.383,
+      2.803,
+      0.643
+     ],
+     "rotDeg": -28,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H31",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      12.433,
+      4.028,
+      0.931
+     ],
+     "rotDeg": -3,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H32",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      12.512,
+      3.127,
+      0.721
+     ],
+     "rotDeg": -11,
+     "sizeWcm": 16,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H33",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      12.56,
+      0.584,
+      -0.35
+     ],
+     "rotDeg": -16,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H34",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      12.593,
+      0.324,
+      -0.35
+     ],
+     "rotDeg": 4,
+     "sizeWcm": 18,
+     "sizeHcm": 15,
+     "type": "sloper",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H35",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      12.622,
+      2.656,
+      0.6
+     ],
+     "rotDeg": -22,
+     "sizeWcm": 34,
+     "sizeHcm": 6,
+     "type": "rail",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H36",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      12.641,
+      4.33,
+      0.984
+     ],
+     "rotDeg": 27,
+     "sizeWcm": 20,
+     "sizeHcm": 14,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H37",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      12.678,
+      1.218,
+      -0.35
+     ],
+     "rotDeg": -11,
+     "sizeWcm": 26,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H38",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      12.908,
+      1.117,
+      -0.35
+     ],
+     "rotDeg": -26,
+     "sizeWcm": 26,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H39",
+     "kind": "hold",
+     "facet": "CV_T1",
+     "pos": [
+      12.913,
+      1.99,
+      0.281
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 12,
+     "sizeHcm": 12,
+     "type": "pocket",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H40",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      12.917,
+      0.765,
+      -0.35
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H41",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      12.957,
+      3.422,
+      0.772
+     ],
+     "rotDeg": 16,
+     "sizeWcm": 16,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H42",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      12.959,
+      4.142,
+      0.926
+     ],
+     "rotDeg": -11,
+     "sizeWcm": 6,
+     "sizeHcm": 14,
+     "type": "pinch",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H43",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      12.983,
+      2.898,
+      0.652
+     ],
+     "rotDeg": 13,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H44",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      12.991,
+      2.584,
+      0.573
+     ],
+     "rotDeg": 16,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H45",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      13.139,
+      4.321,
+      0.955
+     ],
+     "rotDeg": 21,
+     "sizeWcm": 18,
+     "sizeHcm": 15,
+     "type": "sloper",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H46",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      13.175,
+      2.744,
+      0.608
+     ],
+     "rotDeg": 27,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H47",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      13.194,
+      3.205,
+      0.712
+     ],
+     "rotDeg": 10,
+     "sizeWcm": 17,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H48",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      13.28,
+      0.835,
+      -0.35
+     ],
+     "rotDeg": 10,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H49",
+     "kind": "hold",
+     "facet": "CV_B",
+     "pos": [
+      13.29,
+      1.215,
+      -0.35
+     ],
+     "rotDeg": 14,
+     "sizeWcm": 10,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H50",
+     "kind": "hold",
+     "facet": "M2",
+     "pos": [
+      13.309,
+      2.469,
+      0.536
+     ],
+     "rotDeg": 8,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H51",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      13.359,
+      3.476,
+      0.761
+     ],
+     "rotDeg": -16,
+     "sizeWcm": 11,
+     "sizeHcm": 5,
+     "type": "crimp",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H52",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      13.421,
+      4.254,
+      0.925
+     ],
+     "rotDeg": -1,
+     "sizeWcm": 9,
+     "sizeHcm": 3,
+     "type": "crimp",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H53",
+     "kind": "hold",
+     "facet": "CV_R1",
+     "pos": [
+      13.497,
+      0.328,
+      -0.317
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H54",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      13.576,
+      3.723,
+      0.803
+     ],
+     "rotDeg": -22,
+     "sizeWcm": 12,
+     "sizeHcm": 12,
+     "type": "pocket",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H55",
+     "kind": "hold",
+     "facet": "CV_T1",
+     "pos": [
+      13.594,
+      2.009,
+      0.292
+     ],
+     "rotDeg": -24,
+     "sizeWcm": 9,
+     "sizeHcm": 20,
+     "type": "pinch",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H56",
+     "kind": "hold",
+     "facet": "CV_T1",
+     "pos": [
+      13.645,
+      1.809,
+      -0.022
+     ],
+     "rotDeg": 17,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H57",
+     "kind": "hold",
+     "facet": "CV_R2",
+     "pos": [
+      13.655,
+      0.751,
+      -0.099
+     ],
+     "rotDeg": 3,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H58",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      13.781,
+      2.908,
+      0.616
+     ],
+     "rotDeg": -29,
+     "sizeWcm": 12,
+     "sizeHcm": 12,
+     "type": "pocket",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H59",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      13.814,
+      3.648,
+      0.773
+     ],
+     "rotDeg": 9,
+     "sizeWcm": 6,
+     "sizeHcm": 14,
+     "type": "pinch",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H60",
+     "kind": "hold",
+     "facet": "CV_R2",
+     "pos": [
+      13.816,
+      1.204,
+      0.046
+     ],
+     "rotDeg": 3,
+     "sizeWcm": 8,
+     "sizeHcm": 18,
+     "type": "pinch",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H61",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      13.828,
+      3.195,
+      0.675
+     ],
+     "rotDeg": 23,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H62",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      14.071,
+      3.844,
+      0.801
+     ],
+     "rotDeg": 17,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H63",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      14.173,
+      4.16,
+      0.864
+     ],
+     "rotDeg": -25,
+     "sizeWcm": 15,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H64",
+     "kind": "hold",
+     "facet": "M1",
+     "pos": [
+      14.234,
+      3.287,
+      0.673
+     ],
+     "rotDeg": 19,
+     "sizeWcm": 21,
+     "sizeHcm": 18,
+     "type": "sloper",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H65",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      14.278,
+      0.829,
+      0.175
+     ],
+     "rotDeg": -30,
+     "sizeWcm": 17,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H66",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      14.571,
+      0.921,
+      0.2
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H67",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      14.629,
+      2.813,
+      0.568
+     ],
+     "rotDeg": 13,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H68",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      14.8,
+      3.557,
+      0.716
+     ],
+     "rotDeg": -10,
+     "sizeWcm": 12,
+     "sizeHcm": 5,
+     "type": "crimp",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H69",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      14.835,
+      0.58,
+      0.139
+     ],
+     "rotDeg": -7,
+     "sizeWcm": 28,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H70",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      15.028,
+      0.764,
+      0.179
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 12,
+     "sizeHcm": 12,
+     "type": "pocket",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H71",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      15.046,
+      3.877,
+      0.784
+     ],
+     "rotDeg": 22,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H72",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      15.315,
+      4.276,
+      0.889
+     ],
+     "rotDeg": -26,
+     "sizeWcm": 15,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H73",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      15.439,
+      3.354,
+      0.691
+     ],
+     "rotDeg": -11,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H74",
+     "kind": "hold",
+     "facet": "C3",
+     "pos": [
+      15.508,
+      0.401,
+      0.107
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H75",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      15.53,
+      1.135,
+      0.262
+     ],
+     "rotDeg": -10,
+     "sizeWcm": 8,
+     "sizeHcm": 19,
+     "type": "pinch",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H76",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      15.6,
+      0.907,
+      0.22
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H77",
+     "kind": "hold",
+     "facet": "C3",
+     "pos": [
+      15.731,
+      0.284,
+      0.076
+     ],
+     "rotDeg": -16,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H78",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      15.78,
+      1.374,
+      0.314
+     ],
+     "rotDeg": -18,
+     "sizeWcm": 9,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H79",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      15.784,
+      2.725,
+      0.576
+     ],
+     "rotDeg": -10,
+     "sizeWcm": 8,
+     "sizeHcm": 19,
+     "type": "pinch",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H80",
+     "kind": "hold",
+     "facet": "C3",
+     "pos": [
+      15.921,
+      0.46,
+      0.123
+     ],
+     "rotDeg": -3,
+     "sizeWcm": 15,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H81",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      15.943,
+      2.195,
+      0.477
+     ],
+     "rotDeg": -14,
+     "sizeWcm": 14,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H82",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      16.011,
+      3.347,
+      0.715
+     ],
+     "rotDeg": 24,
+     "sizeWcm": 8,
+     "sizeHcm": 19,
+     "type": "pinch",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H83",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      16.062,
+      1.917,
+      0.426
+     ],
+     "rotDeg": -16,
+     "sizeWcm": 21,
+     "sizeHcm": 18,
+     "type": "sloper",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H84",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      16.09,
+      2.459,
+      0.531
+     ],
+     "rotDeg": -30,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H85",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      16.214,
+      1.393,
+      0.328
+     ],
+     "rotDeg": 29,
+     "sizeWcm": 30,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H86",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      16.239,
+      3.688,
+      0.83
+     ],
+     "rotDeg": 13,
+     "sizeWcm": 26,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H87",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      16.271,
+      3.243,
+      0.714
+     ],
+     "rotDeg": -13,
+     "sizeWcm": 22,
+     "sizeHcm": 19,
+     "type": "sloper",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H88",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      16.612,
+      3.37,
+      0.784
+     ],
+     "rotDeg": -9,
+     "sizeWcm": 17,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H89",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      16.704,
+      3.087,
+      0.718
+     ],
+     "rotDeg": -16,
+     "sizeWcm": 8,
+     "sizeHcm": 17,
+     "type": "pinch",
+     "colorHex": "#8a5a34",
+     "colorName": "갈색"
+    },
+    {
+     "key": "H90",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      16.764,
+      1.524,
+      0.365
+     ],
+     "rotDeg": -8,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H91",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      17.024,
+      1.645,
+      0.394
+     ],
+     "rotDeg": -27,
+     "sizeWcm": 10,
+     "sizeHcm": 10,
+     "type": "pocket",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H92",
+     "kind": "hold",
+     "facet": "C2",
+     "pos": [
+      17.137,
+      1.409,
+      0.351
+     ],
+     "rotDeg": 23,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H93",
+     "kind": "volume",
+     "facet": "C1",
+     "pos": [
+      17.208,
+      2.486,
+      0.611
+     ],
+     "rotDeg": -5,
+     "sizeWcm": 52,
+     "sizeHcm": 43,
+     "type": "volume",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H94",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      17.309,
+      3.863,
+      0.989
+     ],
+     "rotDeg": 29,
+     "sizeWcm": 18,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H95",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      17.364,
+      3.382,
+      0.867
+     ],
+     "rotDeg": -4,
+     "sizeWcm": 31,
+     "sizeHcm": 6,
+     "type": "rail",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H96",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      17.454,
+      4.144,
+      1.079
+     ],
+     "rotDeg": 14,
+     "sizeWcm": 21,
+     "sizeHcm": 18,
+     "type": "sloper",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H97",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      17.484,
+      1.781,
+      0.452
+     ],
+     "rotDeg": -28,
+     "sizeWcm": 30,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H98",
+     "kind": "hold",
+     "facet": "C1",
+     "pos": [
+      17.514,
+      2.158,
+      0.556
+     ],
+     "rotDeg": 18,
+     "sizeWcm": 9,
+     "sizeHcm": 3,
+     "type": "crimp",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H99",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      0.205,
+      2.832
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H100",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      0.224,
+      3.918
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H101",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      0.254,
+      0.914
+     ],
+     "rotDeg": 0,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H102",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      0.357,
+      2.613
+     ],
+     "rotDeg": -28,
+     "sizeWcm": 31,
+     "sizeHcm": 5,
+     "type": "rail",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H103",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      0.407,
+      3.386
+     ],
+     "rotDeg": 21,
+     "sizeWcm": 11,
+     "sizeHcm": 11,
+     "type": "pocket",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H104",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      0.618,
+      1.74
+     ],
+     "rotDeg": -27,
+     "sizeWcm": 24,
+     "sizeHcm": 4,
+     "type": "rail",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H105",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      0.659,
+      3.507
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 7,
+     "sizeHcm": 15,
+     "type": "pinch",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H106",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      0.722,
+      3.2
+     ],
+     "rotDeg": 10,
+     "sizeWcm": 8,
+     "sizeHcm": 17,
+     "type": "pinch",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H107",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      0.93,
+      1.834
+     ],
+     "rotDeg": 2,
+     "sizeWcm": 21,
+     "sizeHcm": 18,
+     "type": "sloper",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H108",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      0.947,
+      0.564
+     ],
+     "rotDeg": -20,
+     "sizeWcm": 21,
+     "sizeHcm": 18,
+     "type": "sloper",
+     "colorHex": "#d7322b",
+     "colorName": "빨강"
+    },
+    {
+     "key": "H109",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      1.104,
+      3.15
+     ],
+     "rotDeg": 18,
+     "sizeWcm": 14,
+     "sizeHcm": 9,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H110",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      1.152,
+      2.52
+     ],
+     "rotDeg": 19,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#ef6aa6",
+     "colorName": "분홍"
+    },
+    {
+     "key": "H111",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      1.2,
+      2.149
+     ],
+     "rotDeg": 18,
+     "sizeWcm": 9,
+     "sizeHcm": 4,
+     "type": "crimp",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H112",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      1.241,
+      0.799
+     ],
+     "rotDeg": 8,
+     "sizeWcm": 44,
+     "sizeHcm": 32,
+     "type": "macro",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H113",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      1.466,
+      2.633
+     ],
+     "rotDeg": -13,
+     "sizeWcm": 9,
+     "sizeHcm": 20,
+     "type": "pinch",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    },
+    {
+     "key": "H114",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      1.505,
+      2.222
+     ],
+     "rotDeg": 29,
+     "sizeWcm": 15,
+     "sizeHcm": 10,
+     "type": "jug",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H115",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      1.721,
+      1.723
+     ],
+     "rotDeg": 6,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H116",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      1.75,
+      3.516
+     ],
+     "rotDeg": -5,
+     "sizeWcm": 16,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H117",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      1.834,
+      3.202
+     ],
+     "rotDeg": 19,
+     "sizeWcm": 18,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H118",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      1.949,
+      1.194
+     ],
+     "rotDeg": 25,
+     "sizeWcm": 23,
+     "sizeHcm": 20,
+     "type": "sloper",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H119",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      2.011,
+      2.727
+     ],
+     "rotDeg": 3,
+     "sizeWcm": 17,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H120",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      2.232,
+      1.754
+     ],
+     "rotDeg": -30,
+     "sizeWcm": 11,
+     "sizeHcm": 11,
+     "type": "pocket",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H121",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      2.457,
+      3.408
+     ],
+     "rotDeg": -8,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H122",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      2.49,
+      2.282
+     ],
+     "rotDeg": -5,
+     "sizeWcm": 18,
+     "sizeHcm": 12,
+     "type": "jug",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H123",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      2.628,
+      1.846
+     ],
+     "rotDeg": 11,
+     "sizeWcm": 47,
+     "sizeHcm": 35,
+     "type": "macro",
+     "colorHex": "#2d6fd2",
+     "colorName": "파랑"
+    },
+    {
+     "key": "H124",
+     "kind": "volume",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      2.651,
+      2.88
+     ],
+     "rotDeg": -9,
+     "sizeWcm": 55,
+     "sizeHcm": 46,
+     "type": "volume",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H125",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      2.927,
+      1.051
+     ],
+     "rotDeg": -1,
+     "sizeWcm": 32,
+     "sizeHcm": 6,
+     "type": "rail",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H126",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      3.178,
+      2.661
+     ],
+     "rotDeg": -23,
+     "sizeWcm": 23,
+     "sizeHcm": 20,
+     "type": "sloper",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H127",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      3.245,
+      1.08
+     ],
+     "rotDeg": 25,
+     "sizeWcm": 19,
+     "sizeHcm": 13,
+     "type": "jug",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H128",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      3.37,
+      1.497
+     ],
+     "rotDeg": 28,
+     "sizeWcm": 5,
+     "sizeHcm": 4,
+     "type": "foot",
+     "colorHex": "#8c8c90",
+     "colorName": "회색"
+    },
+    {
+     "key": "H129",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      3.379,
+      3.264
+     ],
+     "rotDeg": -17,
+     "sizeWcm": 7,
+     "sizeHcm": 6,
+     "type": "foot",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H130",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      3.72,
+      1.609
+     ],
+     "rotDeg": 15,
+     "sizeWcm": 22,
+     "sizeHcm": 19,
+     "type": "sloper",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H131",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      3.79,
+      2.404
+     ],
+     "rotDeg": 28,
+     "sizeWcm": 34,
+     "sizeHcm": 25,
+     "type": "macro",
+     "colorHex": "#8a4fd0",
+     "colorName": "보라"
+    },
+    {
+     "key": "H132",
+     "kind": "hold",
+     "facet": "SRK",
+     "pos": [
+      17.7,
+      3.908,
+      3.395
+     ],
+     "rotDeg": -27,
+     "sizeWcm": 16,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H133",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      3.909,
+      1.828
+     ],
+     "rotDeg": 30,
+     "sizeWcm": 16,
+     "sizeHcm": 11,
+     "type": "jug",
+     "colorHex": "#3aa655",
+     "colorName": "초록"
+    },
+    {
+     "key": "H134",
+     "kind": "hold",
+     "facet": "SRK",
+     "pos": [
+      17.7,
+      3.977,
+      3.056
+     ],
+     "rotDeg": 10,
+     "sizeWcm": 39,
+     "sizeHcm": 28,
+     "type": "macro",
+     "colorHex": "#f2c71b",
+     "colorName": "노랑"
+    },
+    {
+     "key": "H135",
+     "kind": "hold",
+     "facet": "SR",
+     "pos": [
+      17.7,
+      4.027,
+      1.561
+     ],
+     "rotDeg": 3,
+     "sizeWcm": 8,
+     "sizeHcm": 18,
+     "type": "pinch",
+     "colorHex": "#ef7d22",
+     "colorName": "주황"
+    },
+    {
+     "key": "H136",
+     "kind": "hold",
+     "facet": "SRK",
+     "pos": [
+      17.7,
+      4.047,
+      3.957
+     ],
+     "rotDeg": 12,
+     "sizeWcm": 45,
+     "sizeHcm": 33,
+     "type": "macro",
+     "colorHex": "#efeee8",
+     "colorName": "흰색"
+    },
+    {
+     "key": "H137",
+     "kind": "hold",
+     "facet": "SRK",
+     "pos": [
+      17.7,
+      4.136,
+      3.261
+     ],
+     "rotDeg": 1,
+     "sizeWcm": 6,
+     "sizeHcm": 5,
+     "type": "foot",
+     "colorHex": "#2a2a2c",
+     "colorName": "검정"
+    }
+   ],
+   "problems": [
+    {
+     "slug": "comp-1-1",
+     "name": "컴피 1 흰색 1",
+     "gradeId": "white",
+     "setterName": "세터",
+     "styleTags": [
+      "밸런스·테크니컬"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H3",
+       "role": "start"
+      },
+      {
+       "key": "H5",
+       "role": "hand"
+      },
+      {
+       "key": "H18",
+       "role": "hand"
+      },
+      {
+       "key": "H15",
+       "role": "hand"
+      },
+      {
+       "key": "H14",
+       "role": "hand"
+      },
+      {
+       "key": "H27",
+       "role": "top"
+      },
+      {
+       "key": "H4",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "steep"
+    },
+    {
+     "slug": "comp-1-2",
+     "name": "컴피 1 노랑 1",
+     "gradeId": "yellow",
+     "setterName": "세터",
+     "styleTags": [
+      "코디네이션"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H107",
+       "role": "start"
+      },
+      {
+       "key": "H114",
+       "role": "hand"
+      },
+      {
+       "key": "H118",
+       "role": "hand"
+      },
+      {
+       "key": "H125",
+       "role": "hand"
+      },
+      {
+       "key": "H127",
+       "role": "hand"
+      },
+      {
+       "key": "H133",
+       "role": "top"
+      },
+      {
+       "key": "H101",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "steep"
+    },
+    {
+     "slug": "comp-1-3",
+     "name": "컴피 1 파랑 1",
+     "gradeId": "blue",
+     "setterName": "세터",
+     "styleTags": [],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H106",
+       "role": "start"
+      },
+      {
+       "key": "H109",
+       "role": "hand"
+      },
+      {
+       "key": "H119",
+       "role": "hand"
+      },
+      {
+       "key": "H121",
+       "role": "hand"
+      },
+      {
+       "key": "H126",
+       "role": "hand"
+      },
+      {
+       "key": "H132",
+       "role": "top"
+      },
+      {
+       "key": "H100",
+       "role": "foot"
+      },
+      {
+       "key": "H99",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "steep"
+    },
+    {
+     "slug": "comp-1-4",
+     "name": "컴피 1 핑크 1",
+     "gradeId": "pink",
+     "setterName": "세터",
+     "styleTags": [
+      "파워",
+      "다이나믹"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H75",
+       "role": "start"
+      },
+      {
+       "key": "H83",
+       "role": "hand"
+      },
+      {
+       "key": "H84",
+       "role": "hand"
+      },
+      {
+       "key": "H89",
+       "role": "hand"
+      },
+      {
+       "key": "H86",
+       "role": "hand"
+      },
+      {
+       "key": "H72",
+       "role": "top"
+      },
+      {
+       "key": "H66",
+       "role": "foot"
+      },
+      {
+       "key": "H76",
+       "role": "foot"
+      },
+      {
+       "key": "H74",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "steep"
+    },
+    {
+     "slug": "comp-1-5",
+     "name": "컴피 1 보라 A 1",
+     "gradeId": "purple-a",
+     "setterName": "세터",
+     "styleTags": [
+      "파워"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H48",
+       "role": "start"
+      },
+      {
+       "key": "H57",
+       "role": "start"
+      },
+      {
+       "key": "H29",
+       "role": "hand"
+      },
+      {
+       "key": "H39",
+       "role": "hand"
+      },
+      {
+       "key": "H50",
+       "role": "hand"
+      },
+      {
+       "key": "H41",
+       "role": "hand"
+      },
+      {
+       "key": "H54",
+       "role": "hand"
+      },
+      {
+       "key": "H36",
+       "role": "top"
+      },
+      {
+       "key": "H53",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "steep"
+    },
+    {
+     "slug": "comp-1-6",
+     "name": "컴피 1 보라 B 1",
+     "gradeId": "purple-b",
+     "setterName": "세터",
+     "styleTags": [
+      "파워",
+      "지구력"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H1",
+       "role": "start"
+      },
+      {
+       "key": "H10",
+       "role": "hand"
+      },
+      {
+       "key": "H12",
+       "role": "hand"
+      },
+      {
+       "key": "H25",
+       "role": "hand"
+      },
+      {
+       "key": "H19",
+       "role": "hand"
+      },
+      {
+       "key": "H32",
+       "role": "hand"
+      },
+      {
+       "key": "H51",
+       "role": "hand"
+      },
+      {
+       "key": "H63",
+       "role": "top"
+      },
+      {
+       "key": "H9",
+       "role": "foot"
+      },
+      {
+       "key": "H6",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "steep"
+    },
+    {
+     "slug": "comp-1-7",
+     "name": "컴피 1 회색 B 1",
+     "gradeId": "gray-b",
+     "setterName": "세터",
+     "styleTags": [
+      "파워"
+     ],
+     "footRule": "selected",
+     "holds": [
+      {
+       "key": "H37",
+       "role": "start"
+      },
+      {
+       "key": "H38",
+       "role": "start"
+      },
+      {
+       "key": "H22",
+       "role": "hand"
+      },
+      {
+       "key": "H21",
+       "role": "hand"
+      },
+      {
+       "key": "H30",
+       "role": "hand"
+      },
+      {
+       "key": "H47",
+       "role": "hand"
+      },
+      {
+       "key": "H62",
+       "role": "top"
+      },
+      {
+       "key": "H26",
+       "role": "foot"
+      },
+      {
+       "key": "H40",
+       "role": "foot"
+      }
+     ],
+     "mainHoldType": "jug",
+     "angleClass": "steep"
+    }
+   ]
+  }
+ ]
+}

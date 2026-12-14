@@ -1,0 +1,66 @@
+import { lazy, Suspense } from 'react';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ApiProvider } from './ApiContext.tsx';
+import { AppShell } from './AppShell.tsx';
+import { Loading } from './components/States.tsx';
+import { HomePage } from './pages/HomePage.tsx';
+import { GymPage } from './pages/GymPage.tsx';
+import { SectionPage } from './pages/SectionPage.tsx';
+import { AllProblemsPage } from './pages/AllProblemsPage.tsx';
+import { ProblemPage } from './pages/ProblemPage.tsx';
+import { World3DRoute } from './pages/World3DRoute.tsx';
+import { LoginPage, SignupPage } from './pages/AuthPages.tsx';
+import { MePage } from './pages/MePage.tsx';
+import { RecordPage, TrainingPage } from './pages/PlaceholderPages.tsx';
+import { ProfilePage } from './pages/ProfilePage.tsx';
+import { AdminPage } from './pages/AdminPage.tsx';
+import { AboutPage } from './pages/AboutPage.tsx';
+import { NotFoundPage } from './pages/NotFoundPage.tsx';
+
+// 3D 월드 화면은 three.js를 포함한 별도 묶음. "3D로 보기"를 눌렀을 때만 받음 (FR-6)
+const World3DView = lazy(() => import('./pages/World3DView.tsx'));
+
+const router = createBrowserRouter([
+  {
+    element: <AppShell />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/gym/ara', element: <GymPage /> },
+      { path: '/gym/ara/sections/:sectionId', element: <SectionPage /> },
+      { path: '/gym/ara/problems', element: <AllProblemsPage /> },
+      { path: '/gym/ara/problems/:slug', element: <ProblemPage /> },
+      { path: '/record', element: <RecordPage /> },
+      { path: '/training', element: <TrainingPage /> },
+      { path: '/me', element: <MePage /> },
+      { path: '/login', element: <LoginPage /> },
+      { path: '/signup', element: <SignupPage /> },
+      { path: '/u/:nickname', element: <ProfilePage /> },
+      { path: '/admin/*', element: <AdminPage /> },
+      { path: '/about', element: <AboutPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  {
+    path: '/gym/ara/3d',
+    element: (
+      <World3DRoute>
+        <Suspense fallback={<Loading label="3D 벽 불러오는 중…" />}>
+          <World3DView />
+        </Suspense>
+      </World3DRoute>
+    ),
+  },
+]);
+
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
+
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ApiProvider fallback={<Loading />}>
+        <RouterProvider router={router} />
+      </ApiProvider>
+    </QueryClientProvider>
+  );
+}
