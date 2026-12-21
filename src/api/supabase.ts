@@ -10,14 +10,20 @@ import type { InstagramKind } from '../domain/instagram.ts';
 import { instagramUrl } from '../domain/instagram.ts';
 import { uploadsLeftToday } from '../domain/video.ts';
 import { HttpError } from './uploader.ts';
+import type { ReportTarget } from '../domain/report.ts';
+import type { ProblemChanges } from '../domain/officialProblem.ts';
 import type {
+  AdminResultOf,
   Api,
   AuthFailure,
   AuthResult,
   GymData,
   HoldRow,
+  Member,
   ProblemResultOf,
   ProblemRow,
+  ReportItem,
+  ReportResultOf,
   SavedProblem,
   Session,
   SetRow,
@@ -92,18 +98,20 @@ interface DbProblem {
   main_hold_type: HoldType;
   style_tags: StyleTag[];
   status: ProblemRow['status'];
+  set_on: string | null;
+  planned_removal_at: string | null;
+  hidden_reason: string | null;
   created_at: string;
   sections: { key: string };
-  creator: { nickname: string } | null;
   problem_holds: { hold_id: string; role: HoldRole }[];
   videos: { count: number }[];
 }
 
 const PROBLEM_COLUMNS =
-  'id, slug, kind, set_id, name, grade_id, proposed_grade_id, setter_name, creator_id, foot_rule, description, angle_class, main_hold_type, style_tags, status, created_at, sections(key), creator:profiles(nickname), problem_holds(hold_id, role), videos(count)';
+  'id, slug, kind, set_id, name, grade_id, proposed_grade_id, setter_name, creator_id, foot_rule, description, angle_class, main_hold_type, style_tags, status, set_on, planned_removal_at, hidden_reason, created_at, sections(key), problem_holds(hold_id, role), videos(count)';
 
-/** 문제 행 → 화면용 (영상 수는 게시된 공개 영상만 센 videos(count)) */
-const toProblem = (p: DbProblem): ProblemRow => ({
+/** 문제 행 → 화면용 (영상 수는 게시된 공개 영상만 센 videos(count), 만든 사람 이름은 profile_names에서) */
+const toProblem = (p: DbProblem, names: Map<string, string>): ProblemRow => ({
   id: p.id,
   slug: p.slug,
   kind: p.kind,
@@ -113,13 +121,16 @@ const toProblem = (p: DbProblem): ProblemRow => ({
   gradeId: (p.grade_id ?? p.proposed_grade_id)!,
   setterName: p.setter_name,
   creatorId: p.creator_id,
-  creatorNickname: p.creator?.nickname ?? null,
+  creatorNickname: p.creator_id ? (names.get(p.creator_id) ?? null) : null,
   footRule: p.foot_rule,
   description: p.description,
   angleClass: p.angle_class,
   mainHoldType: p.main_hold_type,
   styleTags: p.style_tags,
   status: p.status,
+  setOn: p.set_on,
+  plannedRemovalAt: p.planned_removal_at,
+  hiddenReason: p.hidden_reason,
   holds: p.problem_holds.map((h) => ({ holdId: h.hold_id, role: h.role })),
   videoCount: p.videos[0]?.count ?? 0,
   createdAt: p.created_at,
@@ -181,7 +192,7 @@ export function createSupabaseApi(): Api {
     if (!s) return null;
     const uid = s.user.id;
     const [{ data: profile }, { data: roles }] = await Promise.all([
-      sb.from('profiles').select('nickname, deleted_at, created_at').eq('id', uid).maybeSingle(),
+      sb.from('profiles').select('nickname, deleted_at, hidden_at, hidden_reason, created_at').eq('id', uid).maybeSingle(),
       sb.from('gym_roles').select('role').eq('user_id', uid),
     ]);
     if (!profile || profile.deleted_at) return null;
@@ -194,6 +205,7 @@ export function createSupabaseApi(): Api {
       // 비밀번호 세션이면 당연히 비밀번호가 있음. 아이디 세션이면 비밀번호를 건 계정은 아이디로 못 들어오므로 없음
       hasPassword: method === 'password',
       createdAt: profile.created_at,
+      profileHiddenReason: profile.hidden_at ? (profile.hidden_reason ?? '신고') : null,
     };
   }
 
@@ -232,6 +244,34 @@ export function createSupabaseApi(): Api {
     return data.session?.user.id ?? null;
   }
 
+  /** 화면에 쓰는 이름 (탈퇴 → "탈퇴한 사용자", 숨김 → "숨김된 사용자", 본인은 원래 닉네임) */
+  async function namesOf(ids: (string | null)[]): Promise<Map<string, string>> {
+    const uniq = [...new Set(ids.filter(Boolean))] as string[];
+    if (!uniq.length) return new Map();
+    const { data } = await sb.from('profile_names').select('id, nickname').in('id', uniq);
+    return new Map((data ?? []).map((p: { id: string; nickname: string }) => [p.id, p.nickname]));
+  }
+  async function toProblems(rows: DbProblem[]): Promise<ProblemRow[]> {
+    const names = await namesOf(rows.map((p) => p.creator_id));
+    return rows.map((p) => toProblem(p, names));
+  }
+
+  const reportCall = <T>(body: Record<string, unknown>) =>
+    call<ReportResultOf<T>>('reports', body).catch(
+      (e: unknown): ReportResultOf<T> => ({
+        ok: false,
+        reason: 'server',
+        message: e instanceof Error ? e.message : '잠시 뒤 다시 해 주세요',
+      }),
+    );
+
+  async function currentGymId(): Promise<string> {
+    if (gymId) return gymId;
+    const { data, error } = await sb.from('gyms').select('id').eq('slug', 'ara').single();
+    if (error) throw error;
+    return (gymId = data.id as string);
+  }
+
   /** DB 행 → 화면용. 닉네임·좋아요·나만 보기 주소를 한 번에 붙임 */
   async function toVideos(rows: DbVideo[]): Promise<VideoRow[]> {
     if (!rows.length) return [];
@@ -242,14 +282,14 @@ export function createSupabaseApi(): Api {
       .filter((v) => v.provider === 'upload' && (v.visibility === 'private' || v.status !== 'published') && v.uploader_id === me)
       .map((v) => v.id);
     const [names, counts, mine, signed] = await Promise.all([
-      sb.from('profiles').select('id, nickname').in('id', uploaders),
+      namesOf(uploaders),
       sb.from('video_like_counts').select('video_id, likes').in('video_id', ids),
       me ? sb.from('video_likes').select('video_id').eq('user_id', me).in('video_id', ids) : Promise.resolve({ data: [] }),
       privateIds.length
         ? videoCall<Record<string, { videoUrl: string | null; thumbUrl: string | null }>>({ action: 'urls', videoIds: privateIds })
         : Promise.resolve({ ok: true as const, value: {} }),
     ]);
-    const nick = new Map((names.data ?? []).map((p: { id: string; nickname: string }) => [p.id, p.nickname]));
+    const nick = names;
     const likes = new Map((counts.data ?? []).map((c: { video_id: string; likes: number }) => [c.video_id, c.likes]));
     const liked = new Set((mine.data ?? []).map((l: { video_id: string }) => l.video_id));
     const urls: Record<string, { videoUrl: string | null; thumbUrl: string | null }> = signed.ok ? signed.value : {};
@@ -365,7 +405,7 @@ export function createSupabaseApi(): Api {
           onVolumeKey: h.on_volume_key ?? undefined,
           photoPolygon: h.photo_polygon ?? undefined,
         }));
-      const problemRows = (problems.data as unknown as DbProblem[]).map(toProblem);
+      const problemRows = await toProblems(problems.data as unknown as DbProblem[]);
       const data: GymData = { gym: { slug: gym.slug, name: gym.name }, sets: setRows, holds: holdRows, problems: problemRows };
       return data;
     },
@@ -521,7 +561,120 @@ export function createSupabaseApi(): Api {
       ]);
       if (rows.error) throw rows.error;
       const lock = new Map(((locks.data ?? []) as { problem_id: string; videos: number }[]).map((l) => [l.problem_id, l.videos]));
-      return (rows.data as unknown as DbProblem[]).map((p) => ({ ...toProblem(p), lockVideos: lock.get(p.id) ?? 0 }));
+      return (await toProblems(rows.data as unknown as DbProblem[])).map((p) => ({ ...p, lockVideos: lock.get(p.id) ?? 0 }));
+    },
+
+    // 신고: 넣기·처리는 서버 함수(reports)만 (자동 임시 숨김, 영상 파일 버킷 옮기기)
+    reportContent: (input) => reportCall<{ hidden: boolean }>({ action: 'report', ...input }),
+    async listReports() {
+      const r = await reportCall<(Omit<ReportItem, 'preview'> & { preview: Record<string, unknown> })[]>({ action: 'list' });
+      if (!r.ok) return r;
+      return {
+        ok: true,
+        value: r.value.map((it) => ({ ...it, preview: { kind: it.targetType, ...it.preview } as ReportItem['preview'] })),
+      };
+    },
+    resolveReport: (targetType: ReportTarget, targetId, decision) =>
+      reportCall<'hidden' | 'dismissed'>({ action: 'resolve', targetType, targetId, decision }),
+
+    async getProfile(nickname) {
+      // RLS: 숨김·탈퇴한 프로필은 본인과 관리자만 읽힘
+      const me = await myId();
+      const { data } = await sb
+        .from('profiles')
+        .select('id, nickname, created_at, deleted_at, hidden_at, hidden_reason')
+        .eq('nickname', nickname)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (!data) return null;
+      const mine = data.id === me;
+      if (data.hidden_at && !mine) return null;
+      return {
+        userId: data.id,
+        nickname: data.nickname,
+        createdAt: data.created_at,
+        hidden: !!data.hidden_at,
+        hiddenReason: mine ? data.hidden_reason : null,
+      };
+    },
+
+    // 회원·역할: RLS(gym_roles_admin)로 관리자 + 비밀번호 세션만 읽고 씀. 마지막 관리자는 DB가 막음
+    async listMembers() {
+      const gid = await currentGymId();
+      const [profiles, roles] = await Promise.all([
+        sb.from('profiles').select('id, nickname, created_at, hidden_at').is('deleted_at', null).order('nickname'),
+        sb.from('gym_roles').select('user_id, role').eq('gym_id', gid),
+      ]);
+      if (profiles.error) throw profiles.error;
+      const byUser = new Map<string, GymRole[]>();
+      for (const r of (roles.data ?? []) as { user_id: string; role: GymRole }[])
+        byUser.set(r.user_id, [...(byUser.get(r.user_id) ?? []), r.role]);
+      return (profiles.data as { id: string; nickname: string; created_at: string; hidden_at: string | null }[]).map(
+        (p): Member => ({
+          userId: p.id,
+          nickname: p.nickname,
+          roles: byUser.get(p.id) ?? [],
+          createdAt: p.created_at,
+          hidden: !!p.hidden_at,
+        }),
+      );
+    },
+    async setMemberRole(userId, role, on) {
+      const gid = await currentGymId();
+      const { error } = on
+        ? await sb
+            .from('gym_roles')
+            .upsert({ gym_id: gid, user_id: userId, role }, { onConflict: 'gym_id,user_id,role', ignoreDuplicates: true })
+        : await sb.from('gym_roles').delete().eq('gym_id', gid).eq('user_id', userId).eq('role', role);
+      if (error) throw new Error(error.message.includes('마지막 관리자') ? '마지막 관리자 역할은 뺄 수 없어요' : '권한이 없어요');
+    },
+
+    // 공식 문제 관리: 읽기는 RLS(세터·관리자는 숨김도 봄), 고치기는 서버 함수(official-problems)가 검사·이력
+    async listOfficialProblems() {
+      const gid = await currentGymId();
+      const { data, error } = await sb
+        .from('problems')
+        .select(PROBLEM_COLUMNS)
+        .eq('gym_id', gid)
+        .eq('kind', 'official')
+        .eq('videos.status', 'published')
+        .eq('videos.visibility', 'public');
+      if (error) throw error;
+      return toProblems(data as unknown as DbProblem[]);
+    },
+    async saveOfficialProblem(input) {
+      return call<AdminResultOf<{ changed: string[] }>>('official-problems', { action: 'save', ...input })
+        .then((r): AdminResultOf<{ changed: string[] }> => (r.ok ? r : { ...r, errors: r.errors?.length ? r.errors : [r.message] }))
+        .catch((e: unknown): AdminResultOf<{ changed: string[] }> => {
+          const message = e instanceof Error ? e.message : '잠시 뒤 다시 해 주세요';
+          return { ok: false, reason: 'server', message, errors: [message] };
+        });
+    },
+    async listProblemChanges(problemId) {
+      const { data } = await sb
+        .from('problem_changes')
+        .select('id, problem_id, changed_by, changes, created_at')
+        .eq('problem_id', problemId)
+        .order('id', { ascending: false });
+      const rows = (data ?? []) as {
+        id: number;
+        problem_id: string;
+        changed_by: string | null;
+        changes: ProblemChanges;
+        created_at: string;
+      }[];
+      const names = await namesOf(rows.map((r) => r.changed_by));
+      return rows.map((r) => ({
+        id: String(r.id),
+        problemId: r.problem_id,
+        changedBy: r.changed_by ? (names.get(r.changed_by) ?? null) : null,
+        at: r.created_at,
+        changes: r.changes,
+      }));
+    },
+    async problemVideoTotal(problemId) {
+      const { data } = await sb.rpc('staff_problem_video_count', { p_problem: problemId });
+      return (data as number | null) ?? 0;
     },
 
     async getAdminAlerts() {

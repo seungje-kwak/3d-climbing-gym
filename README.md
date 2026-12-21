@@ -1,7 +1,7 @@
 # 픽스볼더 아라점 커뮤니티 (비공식)
 
 제주 **픽스볼더 아라점**의 문제·영상·기록을 한곳에서 보는 **비공식 팬 메이드** 웹앱입니다. 암장 측의 공식 자료가 아닙니다.
-요구사항은 [`tasks/prd-climbing-community.md`](tasks/prd-climbing-community.md)(PRD v0.6)에 있고, 지금은 **0단계(US-001~005), 1단계의 보기 흐름(US-006~008)과 영상(US-009~012)**까지 만들었습니다.
+요구사항은 [`tasks/prd-climbing-community.md`](tasks/prd-climbing-community.md)(PRD v0.6)에 있고, 지금은 **0단계(US-001~005), 1단계의 보기 흐름(US-006~008), 영상(US-009~012), 유저 문제(US-013~015), 신고와 관리(US-016~017)**까지 만들었습니다.
 
 - 홈: 최근 뉴셋, 철거 예정(D-7부터) 배지
 - 문제 탭: 섹션 목록 → 섹션 화면(2D 정면도, 홀드를 누르면 그 홀드를 쓰는 문제 시트) → 문제 상세(문제 홀드만 또렷하게 + S/H/F/T 역할 글자)
@@ -14,6 +14,9 @@
 - 문제 연결(섹션 → 문제 목록, 또는 정면도에서 홀드 누르기), 결과(완등 / 시도·부분 베타), 촬영일, 설명 300자, 공개 범위(전체 / 나만 보기), 동의 체크. 올린 사람은 나중에 고치거나 지울 수 있고, 지우면 저장소 파일도 지웁니다
 - **영상 보기** (문제 상세): 완등 먼저·좋아요 순 카드, 직접 올린 영상은 1×·0.5×·0.25× 느리게 보기와 전체 화면, 인스타그램 영상은 카드를 누른 뒤에만 embed.js를 받아 공식 임베드로 재생. 좋아요는 로그인 사용자만, 영상 하나에 한 번
 - 영상 줄이기 라이브러리(mediabunny)는 영상 파일을 고를 때만 따로 내려받습니다 (gzip 약 155KB)
+- **유저 문제** (US-013~015): 정면도(또는 3D)에서 홀드를 골라 직접 문제를 만들고, 임시 저장하거나 공유 링크로 공개합니다
+- **신고** (US-016): 남의 영상·유저 문제·프로필에 `신고`. 사유는 초상권·사생활 / 스팸 / 욕설·혐오 / 잘못된 문제 연결(영상만) / 기타(내용 필수). 같은 대상은 한 사람이 한 번만. 초상권·사생활은 1건, 그 밖의 사유는 합쳐 3건이 모이면 관리자 확인 전에 **자동으로 임시 숨김**. 숨김된 것은 목록·검색·문제 화면·프로필에서 빠지고, 올린 사람에게만 `숨김됨: 사유`가 보입니다
+- **관리** (`/admin`, 비밀번호로 로그인한 세터·관리자만): 신고 확인(대상 미리보기·사유·신고 수 → `숨김` 확정 / `문제없음`으로 다시 보이기), 회원·역할(세터·관리자·코치 주기와 빼기, 마지막 관리자는 못 뺌), 공식 문제 관리(이름·테이프 색·세터 표시 이름·세팅일·철거 예정일·활성/숨김·스타일 태그·홀드 묶음, 영상이 달린 문제의 홀드를 바꾸면 경고, 변경 이력). 일반 사용자가 열면 "권한이 없어요"
 - 사진 세팅 등록(US-018~), 완등 기록, 트레이닝 탭은 아직 열리지 않았고 화면에 "곧 열려요"로 표시됩니다
 
 홀드와 문제는 **개발용 가상 데이터**(절차 생성, 세트 3개·홀드 332개·문제 19개)입니다. 실제 세팅은 사진 세팅 등록(US-018~)이 열리면 들어갑니다.
@@ -38,8 +41,8 @@ npm run dev
 | `npm run build` | 배포용 빌드 → `dist/` (`dist/404.html`, `_redirects`로 깊은 주소도 열림) |
 | `npm run build:artifact` | claude.ai 아티팩트로 올리는 시연판 → `dist-artifact/` (상대 경로, 주소 대신 메모리 안에서 화면 이동, 언제나 시연 모드) |
 | `npm run lint` · `npm run typecheck` | ESLint · TypeScript 검사 |
-| `npm test` | Vitest: 도메인 계산(영상 줄이기 설정·크기 검사·조각 계획·인스타그램 주소, 유저 문제 규칙·홀드 고르기 포함) + 올리기(이어 올리기) + 목 유저 문제 + RLS(PGlite) + 서버 함수 공유 규칙 |
-| `npm run e2e` | Playwright: 390px·1440px에서 둘러보기·3D 지연 로딩·로그인·영상(`e2e/fixtures`의 실제 영상 파일로 줄이기·올리기·끊김 뒤 이어 올리기·인스타그램·고치기·지우기)·유저 문제(고르기·규칙·임시 저장 복원·공개·3D로 고르기·잠금·보관) |
+| `npm test` | Vitest: 도메인 계산(영상 줄이기 설정·크기 검사·조각 계획·인스타그램 주소, 유저 문제 규칙·홀드 고르기 포함) + 올리기(이어 올리기) + 목 유저 문제 + 목 신고·관리(자동 숨김·중복·역할·공식 문제 이력) + 신고·공식 문제 규칙 + RLS(PGlite) + 서버 함수 공유 규칙 |
+| `npm run e2e` | Playwright: 390px·1440px에서 둘러보기·3D 지연 로딩·로그인·영상(`e2e/fixtures`의 실제 영상 파일로 줄이기·올리기·끊김 뒤 이어 올리기·인스타그램·고치기·지우기)·유저 문제(고르기·규칙·임시 저장 복원·공개·3D로 고르기·잠금·보관)·신고와 관리(영상·유저 문제·프로필 신고 → 자동 숨김 → 숨김/문제없음, 역할 주기·빼기, 공식 문제 고치기·홀드 경고·이력, 권한 없음) |
 | `npm run import:procedural` | 개발용 가상 세트 → `supabase/seed/procedural.snapshot.json` (같은 시드면 같은 결과) |
 | `npm run seed [-- --dev]` | Supabase DB에 암장·벽·섹션 (`--dev`면 가상 세트도). 운영 DB에는 `--dev`를 쓰지 마세요 |
 
@@ -48,7 +51,7 @@ npm run dev
 1. Supabase 프로젝트를 만들거나 로컬에서 `supabase start`
 2. `supabase/migrations/`를 적용 (`supabase db push` 또는 `supabase db reset`)
 3. 서버 함수 비밀값: `supabase/functions/.env.example`을 `supabase/functions/.env`로 복사해 R2 키·버킷 이름·공개 주소를 채우고 `supabase secrets set --env-file supabase/functions/.env`
-4. 서버 함수 배포: `supabase functions deploy check-id signup-by-id login-by-id account videos instagram-check user-problems`
+4. 서버 함수 배포: `supabase functions deploy check-id signup-by-id login-by-id account videos instagram-check user-problems reports official-problems`
 5. `.env.example`을 `.env`로 복사하고 `VITE_SUPABASE_URL`·`VITE_SUPABASE_ANON_KEY`·`VITE_FILES_BASE_URL`·`SUPABASE_SERVICE_ROLE_KEY`를 채움
 6. `npm run seed -- --dev`
 7. 예약 작업 (대시보드 Integrations → Cron, 또는 `pg_cron`·`pg_net`):
@@ -72,6 +75,20 @@ npm run dev
 - 임시 저장(`draft`)은 만든 사람만 보고, 공개하면 `u-` + 6글자 slug와 공유 링크가 생깁니다. 영상이 하나라도 달리면(남의 나만 보기 영상 포함) 이름·설명만 고칠 수 있고, 지우기는 보관(`archived`)이 됩니다
 - 탈퇴한 사람의 유저 문제는 바로 안 보입니다 (세터·관리자는 봄)
 
+#### 신고와 숨김, 관리 (US-016~017)
+
+- 신고는 `reports` 서버 함수만 씁니다 (`report`·`list`·`resolve`). 브라우저는 `reports`에 직접 넣거나 지울 수 없고(RLS), 자기 신고만 읽습니다. 서버가 대상이 보이는지·내 것이 아닌지·이미 신고했는지(`reports`의 유일 제약)를 확인하고, 열린 신고를 세어 `shouldAutoHide`(초상권·사생활 1건, 합쳐 3건)면 바로 숨깁니다
+- 숨김: 영상은 `status = 'hidden'`과 함께 **파일을 공개 버킷에서 비공개 버킷으로 옮깁니다**(PRD 7.4). 올린 사람은 `videos` 서버 함수의 `urls`로, 관리자는 신고 확인 화면(`reports`의 `list`)에서 짧게 유효한 서명 주소를 받아 봅니다. `문제없음`이면 다시 공개 버킷으로 옮깁니다. 유저 문제는 `status = 'hidden'`(숨기기 전 상태는 `status_before_hidden`에 두었다가 되돌림), 프로필은 `profiles.hidden_at`. 사유 글은 `hidden_reason`에 "스팸 신고 (관리자 확인 전 임시 숨김)"처럼 남습니다
+- 숨김된 프로필은 다른 사람에게 없는 프로필로 보이고, 그 사람이 올린 영상·문제의 이름은 "숨김된 사용자"로 가립니다. 이름은 새 보기 `profile_names`(탈퇴 → "탈퇴한 사용자", 숨김 → "숨김된 사용자", 내 이름은 그대로)로 읽습니다
+- 신고로 숨겨진 유저 문제에 영상이 달려 있으면 관리자가 확인할 때까지 보관(지우기)할 수 없습니다 (증거 보존)
+- 역할은 관리자가 `gym_roles`에 직접 쓰고(RLS: 관리자 + 비밀번호 세션), 마지막 관리자 역할은 트리거(`gym_roles_keep_last_admin`)가 막습니다. 처음 관리자는 서비스 키로 넣습니다:
+
+  ```sql
+  insert into gym_roles (gym_id, user_id, role) select id, '<사용자 uuid>', 'admin' from gyms where slug = 'ara';
+  ```
+
+- 공식 문제 고치기는 `official-problems` 서버 함수(`save`)가 세터·관리자 + 비밀번호 세션(JWT `amr`의 `password`)을 다시 확인하고, 규칙(`src/domain/officialProblem.ts`, 서버는 복사본)을 따진 뒤 바뀐 것만 `problem_changes`에 남깁니다. 홀드를 바꾸면 같은 섹션의 그 세트 홀드인지 DB에서 다시 읽어 확인하고, 영상이 달렸는데 `알고 바꿀게요`를 체크하지 않았으면 409로 막습니다. 세팅일·철거 예정일을 세트 날짜와 같게 두면 비워서 세트를 따라갑니다. 대시보드나 SQL로 직접 고친 것도 트리거(`problems_log_official`)가 이력에 남깁니다
+
 ## 주소
 
 | 주소 | 화면 |
@@ -89,6 +106,9 @@ npm run dev
 | `/videos/:id/edit` | 내 영상 고치기·지우기 |
 | `/gym/ara/3d` | 3D 월드 (`?problem=` `?section=` `?holds=` `?equipment=` `?floor=`, 유저 문제 홀드 고르기는 `?pick=new` 또는 `?pick=:문제id`) |
 | `/login` · `/signup` · `/me` · `/u/:nickname` · `/admin` · `/about` | 로그인 · 가입 · 내 정보 · 프로필 · 관리 · 앱 정보 |
+| `/admin/reports` | 신고 확인 (관리자) |
+| `/admin/members` | 회원·역할 (관리자) |
+| `/admin/problems` · `/admin/problems/:slug` | 공식 문제 목록 · 고치기와 변경 이력 (세터·관리자) |
 
 예전 3D 페이지 주소(`/#comp-1`, `/?floor=1F&problem=…`)로 들어오면 `/gym/ara/3d`의 같은 화면으로 옮겨집니다.
 
@@ -108,6 +128,10 @@ npm run dev
 - 유저 문제는 "홀드 정보가 있는 활성 세트"에서만 만들 수 있습니다(US-013). 사진 세팅 등록·세팅 도구 파일로 들어온 세트가 아직 없어서, 지금은 개발용 가상 세트(`procedural`)도 홀드 정보가 있는 세트로 봅니다. 실제 세트가 들어오면 그대로 그 세트에서 만들게 됩니다.
 - 유저 문제의 "기록이 생기면 홀드 잠금"(US-014)은 기록 기능(2단계)이 없어서 지금은 영상만 셉니다. 기록이 생기면 `my_problem_video_counts`와 서버 함수의 잠금 검사에 더합니다.
 - 임시 저장(`draft`)에서는 시작·완등 개수 규칙을 따지지 않습니다 (만드는 중에도 저장할 수 있게). 섹션·세트·중복·40개 규칙과 이름·제안 난이도는 임시 저장에도 따집니다.
+- 신고 수는 "열린 신고"(아직 관리자가 처리하지 않은 것)만 셉니다. `문제없음`으로 처리한 뒤 새로 들어온 신고부터 다시 셉니다.
+- 공식 문제 관리의 상태는 PRD대로 활성/숨김 두 가지만 고릅니다. 지난 세트의 문제(`archived`)는 고칠 수 있지만 상태는 그대로 둡니다.
+- 공식 문제에 `set_on`(문제별 세팅일) 칸을 더했습니다. 비어 있으면 세트의 세팅일을 씁니다 (철거 예정일 `planned_removal_at`도 같음).
+- 공식 문제의 홀드를 바꿀 때 영상 수는 "나만 보기"를 포함해 셉니다 (`staff_problem_video_count`, 세터·관리자만).
 - 유저 문제 표시(US-015): 고른 홀드 말고 나머지는 공식 문제보다 더 어둡게 합니다 (정면도 불투명도 20% → 10%, 세팅 사진 가림 55% → 72%, 3D 어둡게 0.9 → 0.96). 고르는 중에는 나머지도 눌러야 하므로 덜 어둡게 합니다 (45%).
 
 ## 벽 모양 고치기 (`src/data/walls.js`)
@@ -144,15 +168,15 @@ index.html
 src/
   main.tsx, legacyBoot.ts   앱 시작, 예전 주소 옮기기
   app/                      React 화면 (App.tsx 경로, AppShell 아래 탭, pages/, components/, styles.css)
-  api/                      백엔드: types.ts(공통 모양), mock.ts·mockVideos.ts·mockUserProblems.ts(시연 모드), supabase.ts, uploader.ts(조각 올리기·이어 올리기), fromSnapshot.ts
+  api/                      백엔드: types.ts(공통 모양), mock.ts·mockVideos.ts·mockUserProblems.ts·mockAdmin.ts(시연 모드), supabase.ts, uploader.ts(조각 올리기·이어 올리기), fromSnapshot.ts
   media/video.ts            브라우저 영상 줄이기·썸네일 (지연 로딩, mediabunny)
-  domain/                   three.js 없는 순수 계산 (난이도, 벽 면·각도, 2D 정면도, 문제 검사·유저 문제 규칙(userProblem.ts)·홀드 고르기(pick.ts), 가상 세트, 계정 규칙, 영상 규칙, 인스타그램 주소)
+  domain/                   three.js 없는 순수 계산 (난이도, 벽 면·각도, 2D 정면도, 문제 검사·유저 문제 규칙(userProblem.ts)·홀드 고르기(pick.ts), 신고 규칙(report.ts)·공식 문제 고치기(officialProblem.ts), 가상 세트, 계정 규칙, 영상 규칙, 인스타그램 주소)
   world/                    3D 월드 (지연 로딩): createWorld.ts(API), holdMeshes.ts, views.js, scene/*
   data/walls.js             벽 데이터 (정점·면·색·바닥·지붕·카메라) ← 치수는 여기만 고침
 scripts/                    import-procedural.ts, seed.ts
 supabase/
   migrations/               테이블·RLS·정리 함수
-  functions/                서버 함수 (check-id, signup-by-id, login-by-id, account, videos, instagram-check, user-problems, _shared)
+  functions/                서버 함수 (check-id, signup-by-id, login-by-id, account, videos, instagram-check, user-problems, reports, official-problems, _shared)
   seed/                     개발용 가상 세트 스냅샷
   tests/                    RLS·공유 규칙 테스트
 e2e/                        Playwright (fixtures/: 시험용 영상 파일)

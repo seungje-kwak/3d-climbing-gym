@@ -5,8 +5,7 @@ import { useApi } from '../ApiContext.tsx';
 import { LoginPrompt } from '../RequireLogin.tsx';
 import { nicknameError, passwordError } from '../../domain/account.ts';
 import { formatDate } from '../../domain/format.ts';
-
-const ROLE_LABEL = { setter: '세터', admin: '관리자', coach: '코치' } as const;
+import { ROLE_LABEL } from '../roles.ts';
 
 export function MePage() {
   const { api, session, refreshSession } = useApi();
@@ -64,6 +63,11 @@ export function MePage() {
   return (
     <div className="page narrow">
       <h1>내 정보</h1>
+      {session.profileHiddenReason && (
+        <p className="callout warn" role="status">
+          숨김됨: {session.profileHiddenReason}. 관리자가 확인할 때까지 다른 사람에게 내 프로필과 닉네임이 가려져요.
+        </p>
+      )}
       <div className="card profile-card">
         <strong className="big">{session.nickname}</strong>
         <span className="muted small">{formatDate(session.createdAt)} 가입</span>
@@ -101,7 +105,13 @@ export function MePage() {
       <section className="card">
         <h2 className="section-title">닉네임 바꾸기</h2>
         <form onSubmit={saveNick} className="form inline-form">
-          <input value={nick} onChange={(e) => setNick(e.target.value)} placeholder={session.nickname} maxLength={20} aria-label="새 닉네임" />
+          <input
+            value={nick}
+            onChange={(e) => setNick(e.target.value)}
+            placeholder={session.nickname}
+            maxLength={20}
+            aria-label="새 닉네임"
+          />
           <button type="submit" className="btn" disabled={!nick}>
             저장
           </button>
@@ -115,7 +125,8 @@ export function MePage() {
         ) : (
           <form onSubmit={savePassword} className="form">
             <p className="muted small">
-              아이디만 알면 누구나 내 계정으로 들어올 수 있어요. 걱정되면 비밀번호를 걸어 주세요 (선택{session.roles.length ? ', 관리 역할은 필수' : ''}).
+              아이디만 알면 누구나 내 계정으로 들어올 수 있어요. 걱정되면 비밀번호를 걸어 주세요 (선택
+              {session.roles.length ? ', 관리 역할은 필수' : ''}).
             </p>
             <label>
               <span>비밀번호 (8자 이상)</span>

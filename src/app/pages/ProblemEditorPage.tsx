@@ -19,6 +19,7 @@ import { NotFoundPage } from './NotFoundPage.tsx';
 import { GRADES, gradeBadgeText, type GradeId } from '../../domain/grades.ts';
 import type { HoldRole } from '../../domain/holds.ts';
 import { RolePalette } from '../components/RolePalette.tsx';
+import { RuleBox } from '../components/RuleBox.tsx';
 import {
   STYLE_TAGS,
   USER_PROBLEM_RULES,
@@ -633,25 +634,6 @@ function Editor({ view, existing }: { view: GymView; existing: MyProblem | null 
             )
           )}
         </section>
-      )}
-    </div>
-  );
-}
-
-/** 규칙 검사 (US-014): 어긴 규칙을 문장으로 */
-function RuleBox({ errors, empty }: { errors: string[]; empty: boolean }) {
-  return (
-    <div className={`rule-box${!empty && !errors.length ? ' ok' : ''}`} aria-live="polite" data-testid="rule-box">
-      {empty ? (
-        <p>역할을 고르고 홀드를 눌러 보세요. 시작 1~2개, 완등 1개, 시작·손·완등 합쳐 3개 이상이면 돼요. 같은 역할로 다시 누르면 빠져요.</p>
-      ) : errors.length ? (
-        <ul>
-          {errors.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
-      ) : (
-        <p>✓ 규칙에 맞아요. 공개할 수 있어요.</p>
       )}
     </div>
   );

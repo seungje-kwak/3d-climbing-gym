@@ -1,8 +1,8 @@
 // 문제 상세 (US-007): 세팅 사진·정면도(문제 홀드 강조) + "3D로 보기" → 핵심 정보 → (2단계: 기록 버튼, 체형별 완등률) → 영상(US-011) → (2단계: 대화)
 // 이 페이지는 3D 묶음을 내려받지 않음
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
-import { useGym } from '../gymView.ts';
+import { Link, useNavigate, useParams } from 'react-router';
+import { problemDates, useGym } from '../gymView.ts';
 import { useApi } from '../ApiContext.tsx';
 import { ErrorState, Skeleton } from '../components/States.tsx';
 import { ProblemVideos } from '../components/Videos.tsx';
@@ -10,10 +10,11 @@ import { WallView } from '../components/WallView.tsx';
 import { GradeChip } from '../components/GradeChip.tsx';
 import { HoldSheet } from '../components/HoldSheet.tsx';
 import { IconBack, IconShare } from '../components/Icons.tsx';
+import { ReportButton } from '../components/ReportButton.tsx';
 import { gradeById } from '../../domain/grades.ts';
 import { ANGLE_CLASS_LABEL } from '../../domain/geometry.ts';
 import { HOLD_TYPES, type HoldRole } from '../../domain/holds.ts';
-import { formatDate, removalBadge, todayYmd } from '../../domain/format.ts';
+import { formatDate, isMaskedName, removalBadge, todayYmd } from '../../domain/format.ts';
 import { NotFoundPage } from './NotFoundPage.tsx';
 import { IN_FRAME_DEMO } from '../buildMode.ts';
 
@@ -41,6 +42,7 @@ export function ProblemPage() {
   const { slug = '' } = useParams();
   const { view, isLoading, isError, refetch } = useGym();
   const { session } = useApi();
+  const navigate = useNavigate();
   const [hold, setHold] = useState<string | null>(null);
   const [toast, setToast] = useState('');
   const p = view?.problemBySlug.get(slug);
@@ -60,7 +62,8 @@ export function ProblemPage() {
   const g = gradeById(p.gradeId);
   const past = set.status === 'archived';
   const kept = p.kind === 'user' && p.status === 'archived' && !past;
-  const badge = past || kept ? null : removalBadge(set.plannedRemovalAt, todayYmd());
+  const dates = problemDates(p, set);
+  const badge = past || kept ? null : removalBadge(dates.plannedRemovalAt, todayYmd());
   const user = p.kind === 'user';
   const mine = user && !!session && session.userId === p.creatorId;
   const open = p.status === 'active' && !past;
@@ -99,6 +102,15 @@ export function ProblemPage() {
             <Link to={`/gym/ara/problems/${p.slug}/edit`} className="btn btn-small btn-ghost edit-link">
               고치기
             </Link>
+          )}
+          {user && !mine && (
+            <ReportButton
+              targetType="problem"
+              targetId={p.id}
+              ownerId={p.creatorId}
+              className="btn btn-small btn-ghost edit-link"
+              onHidden={() => navigate(`/gym/ara/sections/${sec.id}`, { replace: true })}
+            />
           )}
         </div>
       </header>
@@ -141,17 +153,17 @@ export function ProblemPage() {
             <dt>{user ? '만든 사람' : '세터'}</dt>
             <dd>
               {user ? (
-                p.creatorNickname ? (
-                  <Link to={`/u/${encodeURIComponent(p.creatorNickname)}`}>{p.creatorNickname}</Link>
+                !isMaskedName(p.creatorNickname) ? (
+                  <Link to={`/u/${encodeURIComponent(p.creatorNickname!)}`}>{p.creatorNickname}</Link>
                 ) : (
-                  <span className="muted">탈퇴한 사용자</span>
+                  <span className="muted">{p.creatorNickname ?? '탈퇴한 사용자'}</span>
                 )
               ) : (
                 (p.setterName ?? '세터')
               )}
             </dd>
             <dt>{user ? '만든 날' : '세팅일'}</dt>
-            <dd>{formatDate(user ? p.createdAt.slice(0, 10) : set.setAt)}</dd>
+            <dd>{formatDate(user ? p.createdAt.slice(0, 10) : dates.setOn)}</dd>
           </dl>
           {p.description && <p className="description">{p.description}</p>}
 

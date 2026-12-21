@@ -62,6 +62,24 @@ export async function requestUser(req: Request) {
   return data.user ? { user: data.user, token } : null;
 }
 
+/** 비밀번호로 로그인한 세션인지 (JWT amr). 관리 작업은 이 세션에서만 (7.5절). 토큰은 requestUser가 이미 확인한 것 */
+export function isPasswordToken(token: string): boolean {
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))) as { amr?: { method?: string }[] };
+    return (claims.amr ?? []).some((a) => a.method === 'password');
+  } catch {
+    return false;
+  }
+}
+
+/** 그 암장에서 이 사용자의 역할 중 roles에 든 것이 있는지 (비밀번호 세션일 때만 true) */
+export async function hasGymRole(db: SupabaseClient, gymId: string, who: { user: { id: string }; token: string }, roles: string[]) {
+  if (!isPasswordToken(who.token)) return false;
+  const { data } = await db.from('gym_roles').select('role').eq('gym_id', gymId).eq('user_id', who.user.id).in('role', roles);
+  return (data ?? []).length > 0;
+}
+
 /** 로그인 성공: 기기 기록, 새 기기면 원래 기기들에 알림 (US-005) */
 export async function recordDevice(db: SupabaseClient, userId: string, deviceId: string) {
   const { data: devices } = await db.from('account_devices').select('device_id').eq('user_id', userId);

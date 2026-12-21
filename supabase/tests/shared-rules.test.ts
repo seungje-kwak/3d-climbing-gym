@@ -18,6 +18,8 @@ describe('서버 함수 규칙 복사본', () => {
     ['src/domain/video.ts', 'supabase/functions/_shared/video.ts'],
     ['src/domain/instagram.ts', 'supabase/functions/_shared/instagram.ts'],
     ['src/domain/userProblem.ts', 'supabase/functions/_shared/userProblem.ts'],
+    ['src/domain/report.ts', 'supabase/functions/_shared/report.ts'],
+    ['src/domain/officialProblem.ts', 'supabase/functions/_shared/officialProblem.ts'],
   ])('%s = %s', (a, b) => {
     expect(code(b)).toBe(code(a));
   });

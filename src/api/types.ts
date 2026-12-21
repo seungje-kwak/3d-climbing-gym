@@ -8,6 +8,8 @@ import type { HoldRole, HoldType } from '../domain/holds.ts';
 import type { FootRule, HoldSnap, SetSource, StyleTag } from '../domain/snapshot.ts';
 import type { VideoResult, VideoVisibility } from '../domain/video.ts';
 import type { InstagramKind } from '../domain/instagram.ts';
+import type { ReportReason, ReportTarget } from '../domain/report.ts';
+import type { OfficialProblemInfo, ProblemChanges } from '../domain/officialProblem.ts';
 
 export interface SetRow {
   id: string;
@@ -60,8 +62,15 @@ export interface ProblemRow {
   angleClass: AngleClass;
   mainHoldType: HoldType;
   styleTags: StyleTag[];
-  /** draft(임시 저장)는 만든 사람의 "내 문제"에만 나옴. archived = 지난 세트 문제 또는 보관한 유저 문제 */
+  /** draft(임시 저장)는 만든 사람의 "내 문제"에만 나옴. archived = 지난 세트 문제 또는 보관한 유저 문제.
+   * hidden = 관리자가 숨긴 공식 문제 또는 신고로 숨긴 유저 문제 (세터·관리자와 만든 사람에게만 옴) */
   status: 'draft' | 'active' | 'hidden' | 'archived';
+  /** 공식 문제 세팅일 (없으면 세트의 세팅일, problemDates) */
+  setOn: string | null;
+  /** 철거 예정일 (없으면 세트의 철거 예정일, problemDates) */
+  plannedRemovalAt: string | null;
+  /** 신고로 숨긴 유저 문제의 사유 (만든 사람에게만) */
+  hiddenReason: string | null;
   holds: ProblemHold[];
   videoCount: number;
   createdAt: string;
@@ -84,6 +93,8 @@ export interface Session {
   method: AuthMethod;
   hasPassword: boolean;
   createdAt: string;
+  /** 내 프로필이 신고로 숨겨졌으면 그 사유 (US-016) */
+  profileHiddenReason: string | null;
 }
 
 export interface LoginNotice {
@@ -218,6 +229,95 @@ export interface SavedProblem {
 export type ProblemFailure = 'login' | 'invalid' | 'not_found' | 'locked' | 'server';
 export type ProblemResultOf<T> = { ok: true; value: T } | { ok: false; reason: ProblemFailure; message: string; errors: string[] };
 
+// ───────────── 신고 (US-016) ─────────────
+
+export interface ReportContentInput {
+  targetType: ReportTarget;
+  targetId: string;
+  reason: ReportReason;
+  detail: string;
+}
+
+export type ReportFailure = 'login' | 'invalid' | 'not_found' | 'own' | 'duplicate' | 'forbidden' | 'server';
+export type ReportResultOf<T> = { ok: true; value: T } | { ok: false; reason: ReportFailure; message: string };
+
+export type ReportPreview =
+  | {
+      kind: 'video';
+      uploader: string | null;
+      description: string;
+      problemName: string | null;
+      problemSlug: string | null;
+      provider: VideoProvider;
+      videoUrl: string | null;
+      thumbUrl: string | null;
+      instagramUrl: string | null;
+    }
+  | {
+      kind: 'problem';
+      creator: string | null;
+      name: string;
+      slug: string;
+      gradeId: GradeId;
+      description: string;
+      sectionName: string | null;
+    }
+  | { kind: 'profile'; nickname: string; joinedAt: string };
+
+/** 관리 화면의 신고 한 묶음 (대상 하나에 들어온 처리 안 한 신고들) */
+export interface ReportItem {
+  targetType: ReportTarget;
+  targetId: string;
+  count: number;
+  reasons: { reason: ReportReason; count: number }[];
+  details: { reason: ReportReason; detail: string; at: string }[];
+  firstAt: string;
+  lastAt: string;
+  /** 지금 숨겨져 있는지 (자동 임시 숨김) */
+  hidden: boolean;
+  preview: ReportPreview;
+}
+
+export interface PublicProfile {
+  userId: string;
+  nickname: string;
+  createdAt: string;
+  /** 숨김된 프로필 (본인에게만 옴. 남에게는 null 프로필) */
+  hidden: boolean;
+  hiddenReason: string | null;
+}
+
+// ───────────── 관리 (US-017) ─────────────
+
+export interface Member {
+  userId: string;
+  nickname: string;
+  roles: GymRole[];
+  createdAt: string;
+  hidden: boolean;
+}
+
+export interface OfficialProblemInput {
+  problemId: string;
+  info: OfficialProblemInfo;
+  /** 홀드를 바꾸지 않으면 null */
+  holds: ProblemHold[] | null;
+  /** 영상이 달린 문제의 홀드를 바꾼다는 확인 (경고를 본 뒤) */
+  confirmHolds: boolean;
+}
+
+export type AdminFailure = 'login' | 'forbidden' | 'invalid' | 'not_found' | 'confirm' | 'server';
+export type AdminResultOf<T> = { ok: true; value: T } | { ok: false; reason: AdminFailure; message: string; errors: string[] };
+
+export interface ProblemChange {
+  id: string;
+  problemId: string;
+  /** 바꾼 사람 닉네임 (탈퇴했으면 null) */
+  changedBy: string | null;
+  at: string;
+  changes: ProblemChanges;
+}
+
 export interface Api {
   mode: 'mock' | 'supabase';
   getGymData(gymSlug: string): Promise<GymData>;
@@ -269,6 +369,29 @@ export interface Api {
   deleteUserProblem(id: string): Promise<ProblemResultOf<'deleted' | 'archived'>>;
   /** 내가 만든 유저 문제 (임시 저장·보관 포함, 최근 고친 순) */
   listMyProblems(): Promise<MyProblem[]>;
+
+  // 신고
+  /** 영상·유저 문제·프로필 신고. 임계치에 닿아 바로 숨겨졌으면 hidden = true */
+  reportContent(input: ReportContentInput): Promise<ReportResultOf<{ hidden: boolean }>>;
+  /** 관리자: 처리 안 한 신고를 대상별로 (오래된 순) */
+  listReports(): Promise<ReportResultOf<ReportItem[]>>;
+  /** 관리자: 숨김 확정 / 문제없음 */
+  resolveReport(targetType: ReportTarget, targetId: string, decision: 'hide' | 'dismiss'): Promise<ReportResultOf<'hidden' | 'dismissed'>>;
+  /** 닉네임으로 프로필 (탈퇴·숨김이면 null, 본인 것은 숨김이어도 옴) */
+  getProfile(nickname: string): Promise<PublicProfile | null>;
+
+  // 관리 (세터·관리자 + 비밀번호 세션)
+  /** 관리자: 회원과 역할 */
+  listMembers(): Promise<Member[]>;
+  /** 관리자: 역할 주기·빼기. 안 되면 Error(문장) */
+  setMemberRole(userId: string, role: GymRole, on: boolean): Promise<void>;
+  /** 세터·관리자: 공식 문제 전부 (숨김·지난 세트 포함) */
+  listOfficialProblems(): Promise<ProblemRow[]>;
+  saveOfficialProblem(input: OfficialProblemInput): Promise<AdminResultOf<{ changed: string[] }>>;
+  /** 세터·관리자: 변경 이력 (최근 것 먼저) */
+  listProblemChanges(problemId: string): Promise<ProblemChange[]>;
+  /** 세터·관리자: 문제에 달린 영상 수 (남의 나만 보기·숨김 포함). 홀드 바꿀 때 경고용 */
+  problemVideoTotal(problemId: string): Promise<number>;
 
   /** 관리자 알림 (저장 사용량 80% 등). 관리자 + 비밀번호 세션만 */
   getAdminAlerts(): Promise<AdminAlert[]>;

@@ -39,6 +39,8 @@ type Body = Meta & {
 
 const fail = (reason: string, message: string, status = 400) => json({ ok: false, reason, message }, status);
 const bucketOf = (visibility: string): Bucket => (visibility === 'public' ? 'public' : 'private');
+/** 지금 파일이 있는 버킷: 신고로 숨긴 영상은 공개 범위와 상관없이 비공개 버킷 (reports 함수가 옮김) */
+const fileBucket = (v: { visibility: string; status: string }): Bucket => (v.status === 'hidden' ? 'private' : bucketOf(v.visibility));
 const todayKst = () => kstDay(Date.now());
 /** 한국 시간 오늘 0시 (UTC ISO) */
 const kstMidnight = () => new Date(Date.parse(`${todayKst()}T00:00:00+09:00`)).toISOString();
@@ -260,7 +262,7 @@ Deno.serve(async (req) => {
       const out: Record<string, { videoUrl: string | null; thumbUrl: string | null }> = {};
       for (const v of data ?? []) {
         if (v.uploader_id !== userId) continue;
-        const b = bucketOf(v.visibility);
+        const b = fileBucket(v);
         // 영상 길이(최대 2분)보다 넉넉하게 1시간
         out[v.id] = {
           videoUrl: v.file_key && v.status === 'published' ? await storage.getUrl(b, v.file_key, 3600) : null,

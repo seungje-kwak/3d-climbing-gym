@@ -68,5 +68,11 @@ export function useGym() {
   return { ...q, view };
 }
 
+/** 문제의 세팅일·철거 예정일: 관리 화면에서 문제마다 정했으면 그 값, 아니면 세트의 날짜 (US-017) */
+export const problemDates = (p: ProblemRow, set: SetRow | undefined) => ({
+  setOn: p.setOn ?? set?.setAt ?? null,
+  plannedRemovalAt: p.plannedRemovalAt ?? set?.plannedRemovalAt ?? null,
+});
+
 /** 활성 문제 (숨김 제외) */
 export const isActive = (p: ProblemRow, view: GymView) => p.status === 'active' && view.setById.get(p.setId)?.status === 'active';

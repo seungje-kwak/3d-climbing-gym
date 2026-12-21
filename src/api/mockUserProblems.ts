@@ -5,7 +5,12 @@ import { cleanProblemName, mainHoldType, validateProblemInfo, validateUserProble
 import type { Api, GymData, MyProblem, ProblemFailure, ProblemResultOf, ProblemRow, SavedProblem } from './types.ts';
 
 /** 목 백엔드에 저장하는 유저 문제 (만든 사람 닉네임·영상 수는 읽을 때 붙임) */
-export type MockUserProblem = Omit<ProblemRow, 'creatorNickname' | 'videoCount'> & { creatorId: string; updatedAt: string };
+export type MockUserProblem = Omit<ProblemRow, 'creatorNickname' | 'videoCount'> & {
+  creatorId: string;
+  updatedAt: string;
+  /** 신고로 숨기기 전 상태 (문제없음이면 되돌림) */
+  statusBeforeHidden?: 'active' | 'archived';
+};
 
 /** 시연·시험용 금칙어 (실제 목록은 관리자가 DB에 넣음, US-032) */
 export const MOCK_BANNED_WORDS = ['금칙어'];
@@ -34,9 +39,18 @@ const fail = <T>(reason: ProblemFailure, message: string, errors: string[] = [me
 });
 
 export function toProblemRow(p: MockUserProblem, ctx: Pick<Ctx, 'nicknameOf' | 'publicVideos'>): ProblemRow {
-  const { updatedAt: _u, ...row } = p;
+  const { updatedAt: _u, statusBeforeHidden: _s, ...row } = p;
   void _u;
-  return { ...row, creatorNickname: ctx.nicknameOf(p.creatorId), videoCount: ctx.publicVideos(p.id) };
+  void _s;
+  return {
+    ...row,
+    // 예전에 저장한 행에는 없을 수 있음
+    setOn: p.setOn ?? null,
+    plannedRemovalAt: p.plannedRemovalAt ?? null,
+    hiddenReason: p.hiddenReason ?? null,
+    creatorNickname: ctx.nicknameOf(p.creatorId),
+    videoCount: ctx.publicVideos(p.id),
+  };
 }
 
 export function createMockUserProblemApi(ctx: Ctx): Pick<Api, 'saveUserProblem' | 'deleteUserProblem' | 'listMyProblems'> {
@@ -104,6 +118,9 @@ export function createMockUserProblemApi(ctx: Ctx): Pick<Api, 'saveUserProblem' 
         mainHoldType: mainHoldType(input.holds.map((h) => ({ role: h.role, type: holdById.get(h.holdId)!.type }))),
         styleTags: [...input.styleTags],
         status: input.status,
+        setOn: null,
+        plannedRemovalAt: null,
+        hiddenReason: null,
         holds: input.holds.map((h) => ({ holdId: h.holdId, role: h.role })),
         updatedAt: now,
       };
@@ -125,6 +142,7 @@ export function createMockUserProblemApi(ctx: Ctx): Pick<Api, 'saveUserProblem' 
       const p = mine(id, me.userId);
       if (!p) return fail('not_found', '문제를 찾지 못했어요');
       if (ctx.lockVideos(p.id) > 0) {
+        if (p.status === 'hidden') return fail('locked', '신고로 숨겨진 문제는 관리자가 확인할 때까지 보관할 수 없어요');
         ctx.save(ctx.list().map((x) => (x.id === id ? { ...x, status: 'archived', updatedAt: new Date().toISOString() } : x)));
         return { ok: true, value: 'archived' };
       }

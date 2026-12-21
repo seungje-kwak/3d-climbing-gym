@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
 import { IN_FRAME_DEMO } from './buildMode.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -27,6 +27,12 @@ const World3DView = lazy(() => import('./pages/World3DView.tsx'));
 const VideoUploadPage = lazy(() => import('./pages/VideoUploadPage.tsx'));
 // 유저 문제 만들기·고치기 (US-013·014)
 const ProblemEditorPage = lazy(() => import('./pages/ProblemEditorPage.tsx'));
+// 관리 화면 (US-016·017): 세터·관리자만 쓰므로 따로 받음
+const AdminReportsPage = lazy(() => import('./pages/AdminReportsPage.tsx'));
+const AdminMembersPage = lazy(() => import('./pages/AdminMembersPage.tsx'));
+const AdminProblemsPage = lazy(() => import('./pages/AdminProblemsPage.tsx'));
+const AdminProblemEditPage = lazy(() => import('./pages/AdminProblemsPage.tsx').then((m) => ({ default: m.AdminProblemEditPage })));
+const later = (node: ReactNode) => <Suspense fallback={<Loading />}>{node}</Suspense>;
 const editor = (
   <Suspense fallback={<Loading />}>
     <ProblemEditorPage />
@@ -59,6 +65,11 @@ const routes: RouteObject[] = [
       { path: '/login', element: <LoginPage /> },
       { path: '/signup', element: <SignupPage /> },
       { path: '/u/:nickname', element: <ProfilePage /> },
+      { path: '/admin', element: <AdminPage /> },
+      { path: '/admin/reports', element: later(<AdminReportsPage />) },
+      { path: '/admin/members', element: later(<AdminMembersPage />) },
+      { path: '/admin/problems', element: later(<AdminProblemsPage />) },
+      { path: '/admin/problems/:slug', element: later(<AdminProblemEditPage />) },
       { path: '/admin/*', element: <AdminPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '*', element: <NotFoundPage /> },

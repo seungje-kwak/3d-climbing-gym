@@ -5,6 +5,13 @@ export function formatDate(ymd: string | null | undefined): string {
   return `${y}.${m}.${d}`;
 }
 
+/** 날짜와 시각 (현지 시간): 2026.12.11 14:03 */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 /** 오늘(현지 날짜) YYYY-MM-DD */
 export function todayYmd(now = new Date()): string {
   const y = now.getFullYear();
@@ -25,3 +32,7 @@ export function removalBadge(plannedRemovalAt: string | null, today: string): st
   if (d < 0 || d > 7) return null;
   return d === 0 ? '철거 D-day' : `철거 D-${d}`;
 }
+
+/** 프로필로 이어지지 않는 이름 (탈퇴·신고로 숨긴 프로필) */
+export const MASKED_NAMES: readonly string[] = ['탈퇴한 사용자', '숨김된 사용자', '알 수 없음'];
+export const isMaskedName = (name: string | null | undefined) => !name || MASKED_NAMES.includes(name);

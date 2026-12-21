@@ -8,9 +8,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../ApiContext.tsx';
 import type { VideoRow } from '../../api/types.ts';
 import { RESULT_LABEL, formatDuration, sortVideos } from '../../domain/video.ts';
-import { formatDate } from '../../domain/format.ts';
+import { formatDate, isMaskedName } from '../../domain/format.ts';
 import { IN_FRAME_DEMO } from '../buildMode.ts';
 import { Sheet } from './Sheet.tsx';
+import { ReportButton } from './ReportButton.tsx';
 import { Empty, ErrorState, Skeleton } from './States.tsx';
 
 const STATUS_LABEL: Record<VideoRow['status'], string> = { uploading: '올리는 중', published: '게시됨', failed: '실패', hidden: '숨김됨' };
@@ -249,15 +250,23 @@ export function VideoSheet({ v, onClose }: { v: VideoRow; onClose: () => void })
           {v.shotOn && <span className="muted small">{formatDate(v.shotOn)} 촬영</span>}
           <span className="muted small">{v.provider === 'instagram' ? '인스타그램' : '직접 올림'}</span>
           {v.visibility === 'private' && <span className="badge">나만 보기</span>}
+          {!isMaskedName(v.uploaderNickname) && (
+            <Link to={`/u/${encodeURIComponent(v.uploaderNickname)}`} className="small">
+              {v.uploaderNickname} 프로필
+            </Link>
+          )}
         </div>
         {v.description && <p className="description">{v.description}</p>}
-        {mine && v.status === 'hidden' && v.hiddenReason && <p className="callout warn">숨김 사유: {v.hiddenReason}</p>}
+        {mine && v.status === 'hidden' && v.hiddenReason && <p className="callout warn">숨김됨: {v.hiddenReason}</p>}
         <div className="row wrap">
           <LikeButton key={`${v.id}:${v.likeCount}:${v.likedByMe}`} v={v} />
           {mine && v.status !== 'uploading' && (
             <Link to={`/videos/${v.id}/edit`} className="btn btn-small btn-ghost">
               고치기·지우기
             </Link>
+          )}
+          {!mine && v.status === 'published' && (
+            <ReportButton targetType="video" targetId={v.id} ownerId={v.uploaderId} onHidden={onClose} />
           )}
         </div>
       </div>

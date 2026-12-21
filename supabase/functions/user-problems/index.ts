@@ -65,6 +65,8 @@ Deno.serve(async (req) => {
     const p = await myProblem(body.id);
     if (!p) return fail('not_found', '문제를 찾지 못했어요', 404);
     if ((await videoCount(p.id)) > 0) {
+      // 보관하면 다시 보이게 되므로, 신고로 숨겨진 문제는 관리자가 확인할 때까지 그대로 둠
+      if (p.status === 'hidden') return fail('locked', '신고로 숨겨진 문제는 관리자가 확인할 때까지 보관할 수 없어요', 409);
       const { error } = await db.from('problems').update({ status: 'archived', updated_at: new Date().toISOString() }).eq('id', p.id);
       if (error) return fail('server', '보관하지 못했어요', 500);
       return json({ ok: true, value: 'archived' });

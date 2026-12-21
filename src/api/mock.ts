@@ -10,6 +10,8 @@ import { todayYmd, daysBetween } from '../domain/format.ts';
 import { snapshotToGymData } from './fromSnapshot.ts';
 import { createMockVideoApi, mockVideoCounts, type MockVideo } from './mockVideos.ts';
 import { createMockUserProblemApi, toProblemRow, type MockUserProblem } from './mockUserProblems.ts';
+import { applyOverlay, createMockAdminApi, type MockChange, type MockReport, type ProblemOverlay } from './mockAdmin.ts';
+import { blobStore } from './blobStore.ts';
 import type { Api, AuthResult, GymData, LoginNotice, ProblemRow, Session, SignupInput } from './types.ts';
 
 const DB_KEY = 'fb-mock-db-v1';
@@ -29,6 +31,9 @@ interface MockAccount {
   revokedBefore: number;
   createdAt: string;
   deletedAt: string | null;
+  /** 신고로 숨긴 프로필 (US-016) */
+  hiddenAt?: string | null;
+  hiddenReason?: string | null;
 }
 
 interface MockDb {
@@ -38,6 +43,12 @@ interface MockDb {
   videos?: MockVideo[];
   /** 유저 문제 (US-013~015). 시연용 데모 문제는 여기 없이 늘 보임 */
   userProblems?: MockUserProblem[];
+  /** 신고 (US-016) */
+  reports?: MockReport[];
+  /** 시연 문제(공식·데모 유저 문제)에 덮는 값: 관리 화면에서 고친 것, 신고로 숨긴 것 (US-016·017) */
+  overlays?: Record<string, ProblemOverlay>;
+  /** 공식 문제 변경 이력 (US-017) */
+  problemChanges?: MockChange[];
 }
 
 interface StoredSession {
@@ -140,6 +151,9 @@ function demoUserProblems(data: GymData): ProblemRow[] {
       mainHoldType: mainHoldType(holds.map((h) => ({ role: h.role, type: typeOf.get(h.holdId)! }))),
       styleTags: [],
       status: 'active',
+      setOn: null,
+      plannedRemovalAt: null,
+      hiddenReason: null,
       holds,
       videoCount: 0,
       createdAt: `${set.setAt}T12:00:00Z`,
@@ -178,6 +192,7 @@ export function createMockApi(): Api {
     method,
     hasPassword: !!acc.passwordHash,
     createdAt: acc.createdAt,
+    profileHiddenReason: acc.hiddenAt ? (acc.hiddenReason ?? '신고') : null,
   });
 
   async function emit() {
@@ -213,10 +228,19 @@ export function createMockApi(): Api {
     return gymCache;
   }
 
+  /** 화면에 쓰는 이름 (서버의 profile_names 뷰처럼): 숨김된 프로필은 본인 말고는 "숨김된 사용자" */
   const nicknameOf = (userId: string) => {
     const acc = loadDb().accounts.find((a) => a.userId === userId);
-    return !acc ? '알 수 없음' : acc.deletedAt ? '탈퇴한 사용자' : acc.nickname;
+    if (!acc) return '알 수 없음';
+    if (acc.deletedAt) return '탈퇴한 사용자';
+    if (acc.hiddenAt && readSession()?.userId !== userId) return '숨김된 사용자';
+    return acc.nickname;
   };
+  /** 시연 문제에 관리 화면·신고로 덮은 값을 씌움 */
+  async function overlaid(): Promise<ProblemRow[]> {
+    const overlays = loadDb().overlays ?? {};
+    return (await gymData()).problems.map((p) => applyOverlay(p, overlays[p.id]));
+  }
   const publicCounts = () => mockVideoCounts(loadDb().videos ?? []);
 
   /** 공개된 유저 문제 (활성·보관). 탈퇴한 사람의 문제는 바로 안 보임 (FR-5) */
@@ -242,7 +266,7 @@ export function createMockApi(): Api {
     },
     nicknameOf,
     problemExists: async (problemId) =>
-      [...(await gymData()).problems, ...liveUserProblems()].some((p) => p.id === problemId && p.status === 'active'),
+      [...(await overlaid()), ...liveUserProblems()].some((p) => p.id === problemId && p.status === 'active'),
   });
 
   const userProblemApi = createMockUserProblemApi({
@@ -262,19 +286,30 @@ export function createMockApi(): Api {
     publicVideos: (problemId) => publicCounts().get(problemId) ?? 0,
   });
 
+  const adminApi = createMockAdminApi({
+    load: loadDb,
+    save: (db) => saveDb(db as MockDb),
+    me: () => {
+      const cur = currentAccount();
+      return cur ? { userId: cur.acc.userId, roles: cur.acc.roles, method: cur.stored.method } : null;
+    },
+    baseGym: gymData,
+    publicVideos: (problemId) => publicCounts().get(problemId) ?? 0,
+    blobUrl: (key) => blobStore.url(key),
+  });
+
   const api: Api = {
     mode: 'mock',
     ...videoApi,
     ...userProblemApi,
+    ...adminApi,
 
     async getGymData() {
       const data = await gymData();
-      // 영상 수·유저 문제는 그때그때 (올리거나 지우면 바뀜)
+      // 영상 수·유저 문제·관리 화면에서 고친 것은 그때그때. 숨김(관리자가 숨긴 공식 문제, 신고로 숨긴 문제)은 빠짐
       const counts = publicCounts();
-      return {
-        ...data,
-        problems: [...data.problems.map((p) => ({ ...p, videoCount: counts.get(p.id) ?? 0 })), ...liveUserProblems()],
-      };
+      const problems = (await overlaid()).filter((p) => p.status !== 'hidden').map((p) => ({ ...p, videoCount: counts.get(p.id) ?? 0 }));
+      return { ...data, problems: [...problems, ...liveUserProblems()] };
     },
 
     async getAdminAlerts() {

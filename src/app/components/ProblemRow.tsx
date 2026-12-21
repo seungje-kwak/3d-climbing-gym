@@ -4,11 +4,11 @@ import type { ProblemRow as P } from '../../api/types.ts';
 import { removalBadge, todayYmd } from '../../domain/format.ts';
 import { GradeChip } from './GradeChip.tsx';
 import { IconVideo } from './Icons.tsx';
-import type { GymView } from '../gymView.ts';
+import { problemDates, type GymView } from '../gymView.ts';
 
 export function ProblemRow({ p, view, showSection }: { p: P; view: GymView; showSection?: boolean }) {
   const set = view.setById.get(p.setId);
-  const badge = set?.status === 'active' ? removalBadge(set.plannedRemovalAt, todayYmd()) : null;
+  const badge = set?.status === 'active' ? removalBadge(problemDates(p, set).plannedRemovalAt, todayYmd()) : null;
   return (
     <li>
       <Link to={`/gym/ara/problems/${p.slug}`} className="problem-row" data-testid="problem-row">

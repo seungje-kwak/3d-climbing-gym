@@ -62,7 +62,7 @@ function MyVideos() {
                 <span className="badge">{VISIBILITY_LABEL[v.visibility]}</span>
                 {v.instagram?.gone && <span className="badge warn">볼 수 없는 영상</span>}
               </span>
-              {v.status === 'hidden' && v.hiddenReason && <span className="muted small">숨김 사유: {v.hiddenReason}</span>}
+              {v.status === 'hidden' && v.hiddenReason && <span className="muted small">숨김됨: {v.hiddenReason}</span>}
             </span>
             {v.status === 'uploading' ? (
               <button type="button" className="btn btn-small btn-ghost" onClick={() => drop.mutate(v.id)} disabled={drop.isPending}>
@@ -121,6 +121,7 @@ function MyProblems() {
                 <span className={`badge ${tone}`}>{label}</span>
                 {old && <span className="badge">지난 세트</span>}
               </span>
+              {p.status === 'hidden' && <span className="muted small">숨김됨: {p.hiddenReason ?? '신고'}</span>}
             </span>
             {p.status !== 'hidden' && (
               <Link to={`/gym/ara/problems/${p.slug}/edit`} className="btn btn-small btn-ghost">

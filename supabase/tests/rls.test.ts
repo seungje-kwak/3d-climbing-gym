@@ -319,3 +319,126 @@ describe('영상 (US-009~012)', () => {
     expect(await as('service', `select id from videos where id = '${PUB}'`)).toHaveLength(1);
   });
 });
+
+describe('신고와 숨김 (US-016)', () => {
+  const ADMIN = '00000000-0000-0000-0000-0000000000ad';
+  const HIDDEN_P = '70000000-0000-0000-0000-000000000010';
+
+  beforeAll(async () => {
+    await db.exec(`
+      insert into auth.users (id) values ('${ADMIN}');
+      insert into public.profiles (id, nickname) values ('${ADMIN}', '사장님');
+      insert into public.gym_roles values ('${GYM}', '${ADMIN}', 'admin');
+    `);
+  });
+
+  it('신고는 서버 함수만 넣는다 (자동 임시 숨김을 거르지 못하게)', async () => {
+    await expect(
+      as(
+        { sub: A },
+        `insert into reports (gym_id, target_type, target_id, reporter_id, reason) values ('${GYM}', 'profile', '${B}', '${A}', 'spam')`,
+      ),
+    ).rejects.toThrow(/permission denied/);
+    await as(
+      'service',
+      `insert into reports (gym_id, target_type, target_id, reporter_id, reason) values ('${GYM}', 'profile', '${B}', '${A}', 'spam')`,
+    );
+    // 같은 사람이 같은 대상을 두 번 신고할 수 없음
+    await expect(
+      as(
+        'service',
+        `insert into reports (gym_id, target_type, target_id, reporter_id, reason) values ('${GYM}', 'profile', '${B}', '${A}', 'abuse')`,
+      ),
+    ).rejects.toThrow(/duplicate key/);
+  });
+
+  it('신고는 본인 것과 관리자(비밀번호 세션)만 읽는다', async () => {
+    expect(await as({ sub: A }, `select reason from reports where target_id = '${B}'`)).toEqual([{ reason: 'spam' }]);
+    expect(await as({ sub: B }, `select reason from reports where target_id = '${B}'`)).toHaveLength(0);
+    expect(await as({ sub: ADMIN, amr: 'otp' }, `select reason from reports where target_id = '${B}'`)).toHaveLength(0);
+    expect(await as({ sub: ADMIN, amr: 'password' }, `select reason from reports where target_id = '${B}'`)).toHaveLength(1);
+  });
+
+  it('숨김된 프로필은 본인과 관리자만 보고, 이름은 "숨김된 사용자"로 가려진다', async () => {
+    await as('service', `update profiles set hidden_at = now(), hidden_reason = '욕설·혐오 신고' where id = '${B}'`);
+    expect(await as('anon', `select nickname from profiles where id = '${B}'`)).toHaveLength(0);
+    expect(await as({ sub: A }, `select nickname from profiles where id = '${B}'`)).toHaveLength(0);
+    expect(await as({ sub: B }, `select hidden_reason from profiles where id = '${B}'`)).toEqual([{ hidden_reason: '욕설·혐오 신고' }]);
+    expect(await as({ sub: ADMIN, amr: 'password' }, `select nickname from profiles where id = '${B}'`)).toEqual([{ nickname: '비' }]);
+    expect(await as('anon', `select nickname, visible from profile_names where id = '${B}'`)).toEqual([
+      { nickname: '숨김된 사용자', visible: false },
+    ]);
+    expect(await as({ sub: B }, `select nickname from profile_names where id = '${B}'`)).toEqual([{ nickname: '비' }]);
+    await as('service', `update profiles set hidden_at = null, hidden_reason = null where id = '${B}'`);
+  });
+
+  it('사용자는 자기 프로필의 숨김·탈퇴 열을 고칠 수 없다 (닉네임은 고침)', async () => {
+    await expect(as({ sub: B }, `update profiles set hidden_at = null where id = '${B}'`)).rejects.toThrow(/permission denied/);
+    await expect(as({ sub: B }, `update profiles set deleted_at = null where id = '${B}'`)).rejects.toThrow(/permission denied/);
+    expect(await as({ sub: B }, `update profiles set nickname = '비비' where id = '${B}' returning nickname`)).toEqual([
+      { nickname: '비비' },
+    ]);
+    await as({ sub: B }, `update profiles set nickname = '비' where id = '${B}'`);
+  });
+
+  it('숨김된 유저 문제는 만든 사람과 세터·관리자만 본다 (목록·검색에서 빠짐)', async () => {
+    await as(
+      'service',
+      `insert into problems (id, gym_id, wall_id, section_id, set_id, kind, slug, name, proposed_grade_id, creator_id, angle_class, main_hold_type, status, hidden_reason, status_before_hidden) values
+         ('${HIDDEN_P}', '${GYM}', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 'user', 'u-hhhhhh', '숨김 문제', 'red', '${B}', 'steep', 'jug', 'hidden', '스팸 신고', 'active')`,
+    );
+    expect(await as('anon', `select id from problems where id = '${HIDDEN_P}'`)).toHaveLength(0);
+    expect(await as({ sub: A }, `select id from problems where id = '${HIDDEN_P}'`)).toHaveLength(0);
+    expect(await as({ sub: B }, `select hidden_reason from problems where id = '${HIDDEN_P}'`)).toEqual([{ hidden_reason: '스팸 신고' }]);
+    expect(await as({ sub: ADMIN, amr: 'password' }, `select id from problems where id = '${HIDDEN_P}'`)).toHaveLength(1);
+  });
+});
+
+describe('관리자 역할과 공식 문제 관리 (US-017)', () => {
+  const ADMIN = '00000000-0000-0000-0000-0000000000ad';
+  const P = '60000000-0000-0000-0000-000000000001';
+
+  it('역할은 관리자 + 비밀번호 세션만 주고 뺀다', async () => {
+    const give = `insert into gym_roles (gym_id, user_id, role) values ('${GYM}', '${A}', 'coach') returning role`;
+    await expect(as({ sub: A, amr: 'password' }, give)).rejects.toThrow(/row-level security/);
+    await expect(as({ sub: SETTER, amr: 'password' }, give)).rejects.toThrow(/row-level security/);
+    await expect(as({ sub: ADMIN, amr: 'otp' }, give)).rejects.toThrow(/row-level security/);
+    expect(await as({ sub: ADMIN, amr: 'password' }, give)).toEqual([{ role: 'coach' }]);
+    expect(await as({ sub: ADMIN, amr: 'password' }, `select user_id from gym_roles where role = 'coach'`)).toHaveLength(1);
+    expect(
+      await as({ sub: ADMIN, amr: 'password' }, `delete from gym_roles where user_id = '${A}' and role = 'coach' returning role`),
+    ).toEqual([{ role: 'coach' }]);
+  });
+
+  it('마지막 관리자 역할은 뺄 수 없다 (다른 관리자가 있으면 됨)', async () => {
+    // 앞 테스트가 만든 다른 관리자는 서버가 정리 (서버 삭제는 막지 않음)
+    await as('service', `delete from gym_roles where role = 'admin' and user_id <> '${ADMIN}'`);
+    const drop = `delete from gym_roles where user_id = '${ADMIN}' and role = 'admin' returning role`;
+    await expect(as({ sub: ADMIN, amr: 'password' }, drop)).rejects.toThrow(/마지막 관리자/);
+    await as({ sub: ADMIN, amr: 'password' }, `insert into gym_roles (gym_id, user_id, role) values ('${GYM}', '${SETTER}', 'admin')`);
+    expect(
+      await as({ sub: ADMIN, amr: 'password' }, `delete from gym_roles where user_id = '${SETTER}' and role = 'admin' returning role`),
+    ).toEqual([{ role: 'admin' }]);
+  });
+
+  it('문제에 달린 영상 수는 세터·관리자만 (홀드 바꿀 때 경고용)', async () => {
+    expect(await as({ sub: A, amr: 'password' }, `select staff_problem_video_count('${P}') as n`)).toEqual([{ n: null }]);
+    expect(await as({ sub: SETTER, amr: 'otp' }, `select staff_problem_video_count('${P}') as n`)).toEqual([{ n: null }]);
+    const [{ n }] = await as<{ n: number }>({ sub: SETTER, amr: 'password' }, `select staff_problem_video_count('${P}') as n`);
+    expect(typeof n).toBe('number');
+  });
+
+  it('공식 문제를 바로 고쳐도 변경 이력이 남고, 이력은 세터·관리자만 읽는다', async () => {
+    await as({ sub: SETTER, amr: 'password' }, `update problems set grade_id = 'red', style_tags = '{파워}' where id = '${P}'`);
+    const rows = await as<{ changed_by: string; changes: Record<string, { from: unknown; to: unknown }> }>(
+      { sub: ADMIN, amr: 'password' },
+      `select changed_by, changes from problem_changes where problem_id = '${P}' order by id desc limit 1`,
+    );
+    expect(rows[0].changed_by).toBe(SETTER);
+    expect(rows[0].changes).toEqual({ gradeId: { from: 'blue', to: 'red' }, styleTags: { from: [], to: ['파워'] } });
+    expect(await as({ sub: A, amr: 'password' }, `select id from problem_changes`)).toHaveLength(0);
+    await expect(
+      as({ sub: SETTER, amr: 'password' }, `insert into problem_changes (problem_id, changes) values ('${P}', '{}')`),
+    ).rejects.toThrow(/permission denied/);
+  });
+});

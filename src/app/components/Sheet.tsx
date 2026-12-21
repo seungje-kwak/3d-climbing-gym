@@ -5,7 +5,8 @@ import { IconClose } from './Icons.tsx';
 export function Sheet({ title, onClose, children }: { title: ReactNode; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // 시트 안에 시트가 열려 있으면(영상 창 안의 신고 창) 맨 위 것만 닫음
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !ref.current?.querySelector('.sheet') && onClose();
     addEventListener('keydown', onKey);
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
@@ -16,7 +17,15 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
   }, [onClose]);
   return (
     <div className="sheet-backdrop" onClick={onClose} data-testid="sheet-backdrop">
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} tabIndex={-1} ref={ref} onClick={(e) => e.stopPropagation()}>
+      <div
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={typeof title === 'string' ? title : undefined}
+        tabIndex={-1}
+        ref={ref}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="sheet-head">
           <h2>{title}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">
