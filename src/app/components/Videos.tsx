@@ -20,7 +20,8 @@ export function useProblemVideos(problemId: string) {
   return useQuery({ queryKey: ['videos', problemId, session?.userId ?? null], queryFn: () => api.listProblemVideos(problemId) });
 }
 
-export function ProblemVideos({ problemId, fallbackCount, uploadHref }: { problemId: string; fallbackCount: number; uploadHref: string }) {
+/** uploadHref가 없으면 (지난 문제·보관한 문제) 영상 올리기 버튼을 감춤 */
+export function ProblemVideos({ problemId, fallbackCount, uploadHref }: { problemId: string; fallbackCount: number; uploadHref?: string }) {
   const q = useProblemVideos(problemId);
   const [params, setParams] = useSearchParams();
   const openId = params.get('video');
@@ -38,13 +39,15 @@ export function ProblemVideos({ problemId, fallbackCount, uploadHref }: { proble
         <h2 id="videos-title" className="section-title">
           영상 <span className="count">{videos?.length ?? fallbackCount}</span>
         </h2>
-        <Link to={uploadHref} className="btn btn-small">
-          영상 올리기
-        </Link>
+        {uploadHref && (
+          <Link to={uploadHref} className="btn btn-small">
+            영상 올리기
+          </Link>
+        )}
       </div>
       {q.isError && <ErrorState onRetry={() => q.refetch()} />}
       {q.isLoading && <Skeleton height={140} />}
-      {videos && videos.length === 0 && <Empty>아직 영상이 없어요. 첫 베타를 올려 주세요!</Empty>}
+      {videos && videos.length === 0 && <Empty>{uploadHref ? '아직 영상이 없어요. 첫 베타를 올려 주세요!' : '영상이 없어요'}</Empty>}
       {videos && videos.length > 0 && (
         <ul className="video-grid">
           {videos.map((v) => (

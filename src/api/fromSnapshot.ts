@@ -31,6 +31,7 @@ export function snapshotToGymData(snap: Snapshot, gymName = '픽스볼더 아라
         name: p.name,
         gradeId: p.gradeId,
         setterName: p.setterName,
+        creatorId: null,
         creatorNickname: null,
         footRule: p.footRule,
         description: '',

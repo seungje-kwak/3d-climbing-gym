@@ -85,33 +85,61 @@ describe('본인 행만 쓰기', () => {
     expect(mine).toEqual([{ nickname: '에이2' }]);
   });
 
-  it('남의 유저 문제는 고치거나 지울 수 없다', async () => {
+  it('유저 문제는 만든 사람도 직접 만들거나 고치거나 지울 수 없다 (서버 함수만, US-014)', async () => {
+    // 서버 함수(service role)가 만듦
     await as(
-      { sub: A },
+      'service',
       `insert into problems (id, gym_id, wall_id, section_id, set_id, kind, slug, name, proposed_grade_id, creator_id, angle_class, main_hold_type)
        values ('70000000-0000-0000-0000-000000000001', '${GYM}', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001',
-               '40000000-0000-0000-0000-000000000001', 'user', 'u-a-1', '내 문제', 'red', '${A}', 'steep', 'jug')`,
+               '40000000-0000-0000-0000-000000000001', 'user', 'u-aaaaaa', '내 문제', 'red', '${A}', 'steep', 'jug')`,
     );
-    expect(await as({ sub: B }, `update problems set name = 'x' where slug = 'u-a-1' returning id`)).toHaveLength(0);
-    expect(await as({ sub: B }, `delete from problems where slug = 'u-a-1' returning id`)).toHaveLength(0);
-    expect(await as({ sub: A }, `update problems set name = '고침' where slug = 'u-a-1' returning name`)).toEqual([{ name: '고침' }]);
-  });
-
-  it('남의 이름으로 유저 문제를 만들 수 없다', async () => {
     await expect(
       as(
-        { sub: B },
+        { sub: A },
         `insert into problems (gym_id, wall_id, section_id, set_id, kind, slug, name, proposed_grade_id, creator_id, angle_class, main_hold_type)
          values ('${GYM}', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001',
-                 '40000000-0000-0000-0000-000000000001', 'user', 'u-fake', '가짜', 'red', '${A}', 'steep', 'jug')`,
+                 '40000000-0000-0000-0000-000000000001', 'user', 'u-direct', '직접', 'red', '${A}', 'steep', 'jug')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect(await as({ sub: A }, `update problems set name = '고침' where slug = 'u-aaaaaa' returning id`)).toHaveLength(0);
+    expect(await as({ sub: B }, `update problems set name = 'x' where slug = 'u-aaaaaa' returning id`)).toHaveLength(0);
+    expect(await as({ sub: A }, `delete from problems where slug = 'u-aaaaaa' returning id`)).toHaveLength(0);
+    await expect(
+      as(
+        { sub: A },
+        `insert into problem_holds values ('70000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', 'start')`,
       ),
     ).rejects.toThrow(/row-level security/);
   });
 
-  it('임시 저장(draft) 유저 문제는 만든 사람만 본다', async () => {
-    await as({ sub: A }, `update problems set status = 'draft' where slug = 'u-a-1'`);
-    expect(await as({ sub: B }, `select id from problems where slug = 'u-a-1'`)).toHaveLength(0);
-    expect(await as({ sub: A }, `select id from problems where slug = 'u-a-1'`)).toHaveLength(1);
+  it('유저 문제 이름은 30자까지 (공식 문제는 60자)', async () => {
+    await expect(as('service', `update problems set name = repeat('가', 31) where slug = 'u-aaaaaa'`)).rejects.toThrow(
+      /problems_user_name/,
+    );
+    expect(await as('service', `update problems set name = repeat('가', 31) where slug = 'comp-1-1' returning slug`)).toHaveLength(1);
+    await as('service', `update problems set name = '컴피 1 파랑 1' where slug = 'comp-1-1'`);
+  });
+
+  it('임시 저장(draft) 유저 문제와 그 홀드는 만든 사람만 본다', async () => {
+    await as('service', `update problems set status = 'draft' where slug = 'u-aaaaaa'`);
+    await as(
+      'service',
+      `select public.replace_problem_holds('70000000-0000-0000-0000-000000000001', '[{"holdId":"50000000-0000-0000-0000-000000000001","role":"top"}]')`,
+    );
+    expect(await as({ sub: B }, `select id from problems where slug = 'u-aaaaaa'`)).toHaveLength(0);
+    expect(await as('anon', `select role from problem_holds where problem_id = '70000000-0000-0000-0000-000000000001'`)).toHaveLength(0);
+    expect(await as({ sub: A }, `select id from problems where slug = 'u-aaaaaa'`)).toHaveLength(1);
+    expect(await as({ sub: A }, `select role from problem_holds where problem_id = '70000000-0000-0000-0000-000000000001'`)).toEqual([
+      { role: 'top' },
+    ]);
+  });
+
+  it('홀드 묶음 바꾸기는 서버만 부른다', async () => {
+    await expect(as({ sub: A }, `select public.replace_problem_holds('70000000-0000-0000-0000-000000000001', '[]')`)).rejects.toThrow(
+      /permission denied/,
+    );
+    await as('service', `select public.replace_problem_holds('70000000-0000-0000-0000-000000000001', '[]')`);
+    expect(await as('service', `select role from problem_holds where problem_id = '70000000-0000-0000-0000-000000000001'`)).toHaveLength(0);
   });
 });
 
@@ -207,9 +235,13 @@ describe('영상 (US-009~012)', () => {
   it('좋아요는 볼 수 있는 영상에 내 이름으로만, 하나에 한 번', async () => {
     await as({ sub: B }, `insert into video_likes (video_id, user_id) values ('${PUB}', '${B}')`);
     await expect(as({ sub: B }, `insert into video_likes (video_id, user_id) values ('${PUB}', '${B}')`)).rejects.toThrow(/duplicate key/);
-    await expect(as({ sub: B }, `insert into video_likes (video_id, user_id) values ('${PUB}', '${A}')`)).rejects.toThrow(/row-level security/);
+    await expect(as({ sub: B }, `insert into video_likes (video_id, user_id) values ('${PUB}', '${A}')`)).rejects.toThrow(
+      /row-level security/,
+    );
     // 남의 나만 보기 영상에는 못 누름
-    await expect(as({ sub: B }, `insert into video_likes (video_id, user_id) values ('${PRIV}', '${B}')`)).rejects.toThrow(/row-level security/);
+    await expect(as({ sub: B }, `insert into video_likes (video_id, user_id) values ('${PRIV}', '${B}')`)).rejects.toThrow(
+      /row-level security/,
+    );
     expect(await as('anon', `select likes from video_like_counts where video_id = '${PUB}'`)).toEqual([{ likes: 1 }]);
     expect(await as({ sub: B }, `delete from video_likes where video_id = '${PUB}' returning user_id`)).toEqual([{ user_id: B }]);
   });
@@ -230,6 +262,54 @@ describe('영상 (US-009~012)', () => {
     expect(await as({ sub: A, amr: 'password' }, 'select kind from admin_alerts')).toHaveLength(0);
     // 한도 안이면 알림 없음 (다른 암장 없이 하루 한 번 규칙만 확인)
     await expect(as({ sub: A }, 'select public.storage_usage_check(1)')).rejects.toThrow(/permission denied/);
+  });
+
+  it('내 유저 문제의 영상 수 (홀드 잠금용): 만든 사람만, 남의 나만 보기 영상도 셈', async () => {
+    const U = '70000000-0000-0000-0000-000000000002';
+    await as(
+      'service',
+      `insert into problems (id, gym_id, wall_id, section_id, set_id, kind, slug, name, proposed_grade_id, creator_id, angle_class, main_hold_type)
+       values ('${U}', '${GYM}', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001',
+               '40000000-0000-0000-0000-000000000001', 'user', 'u-bbbbbb', '비 문제', 'blue', '${B}', 'steep', 'jug')`,
+    );
+    await as(
+      'service',
+      `insert into videos (gym_id, problem_id, uploader_id, provider, result, visibility, status) values
+         ('${GYM}', '${U}', '${A}', 'upload', 'send', 'private', 'published')`,
+    );
+    expect(await as({ sub: B }, 'select problem_id, videos from public.my_problem_video_counts()')).toEqual([{ problem_id: U, videos: 1 }]);
+    // 다른 사람에게는 남의 문제 수를 주지 않음
+    expect(await as({ sub: A }, `select videos from public.my_problem_video_counts() where problem_id = '${U}'`)).toHaveLength(0);
+    await expect(as('anon', 'select * from public.my_problem_video_counts()')).rejects.toThrow(/permission denied/);
+  });
+
+  it('탈퇴한 사람의 유저 문제는 바로 안 보이고, 30일 뒤 영상이 없으면 지우고 있으면 보관 (FR-5)', async () => {
+    const C = '00000000-0000-0000-0000-00000000000e';
+    const NOVID = '70000000-0000-0000-0000-000000000003';
+    const WITHVID = '70000000-0000-0000-0000-000000000004';
+    await db.exec(`insert into auth.users (id) values ('${C}'); insert into public.profiles (id, nickname) values ('${C}', '씨');`);
+    await as(
+      'service',
+      `insert into problems (id, gym_id, wall_id, section_id, set_id, kind, slug, name, proposed_grade_id, creator_id, angle_class, main_hold_type) values
+         ('${NOVID}', '${GYM}', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 'user', 'u-cccccc', '씨 1', 'red', '${C}', 'steep', 'jug'),
+         ('${WITHVID}', '${GYM}', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 'user', 'u-dddddd', '씨 2', 'red', '${C}', 'steep', 'jug')`,
+    );
+    await as(
+      'service',
+      `insert into videos (gym_id, problem_id, uploader_id, provider, result, visibility, status) values ('${GYM}', '${WITHVID}', '${A}', 'upload', 'send', 'public', 'published')`,
+    );
+    expect(await as('anon', `select slug from problems where creator_id = '${C}' order by slug`)).toHaveLength(2);
+    await as('service', `update profiles set deleted_at = now() where id = '${C}'`);
+    expect(await as('anon', `select slug from problems where creator_id = '${C}'`)).toHaveLength(0);
+    expect(await as({ sub: SETTER, amr: 'password' }, `select slug from problems where creator_id = '${C}'`)).toHaveLength(2);
+
+    await as('service', `update profiles set deleted_at = now() - interval '31 days' where id = '${C}'`);
+    await as('service', 'select public.daily_cleanup()');
+    expect(await as('service', `select id from problems where id = '${NOVID}'`)).toHaveLength(0);
+    expect(await as('service', `select status, creator_id from problems where id = '${WITHVID}'`)).toEqual([
+      { status: 'archived', creator_id: null },
+    ]);
+    expect(await as('anon', `select slug from problems where id = '${WITHVID}'`)).toEqual([{ slug: 'u-dddddd' }]);
   });
 
   it('하루 넘게 "올리는 중"인 영상 행은 정리된다', async () => {

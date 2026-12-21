@@ -52,13 +52,16 @@ export interface ProblemRow {
   /** 공식 문제: 테이프 색 / 유저 문제: 제안 난이도 */
   gradeId: GradeId;
   setterName: string | null;
+  /** 유저 문제를 만든 사람 (공식 문제는 null) */
+  creatorId: string | null;
   creatorNickname: string | null;
   footRule: FootRule;
   description: string;
   angleClass: AngleClass;
   mainHoldType: HoldType;
   styleTags: StyleTag[];
-  status: 'active' | 'hidden' | 'archived';
+  /** draft(임시 저장)는 만든 사람의 "내 문제"에만 나옴. archived = 지난 세트 문제 또는 보관한 유저 문제 */
+  status: 'draft' | 'active' | 'hidden' | 'archived';
   holds: ProblemHold[];
   videoCount: number;
   createdAt: string;
@@ -183,6 +186,38 @@ export interface CompletedPart {
   etag: string;
 }
 
+// ───────────── 유저 문제 (US-013~015) ─────────────
+
+export interface UserProblemInput {
+  /** 고칠 때 문제 id */
+  id?: string;
+  /** 섹션 ('comp-2') */
+  sectionId: string;
+  name: string;
+  proposedGradeId: GradeId;
+  footRule: FootRule;
+  description: string;
+  styleTags: StyleTag[];
+  /** 임시 저장(나만) / 공개 */
+  status: 'draft' | 'active';
+  holds: ProblemHold[];
+}
+
+export interface MyProblem extends ProblemRow {
+  /** 달린 영상 수 (남의 나만 보기 영상 포함). 하나라도 있으면 홀드를 고칠 수 없음 */
+  lockVideos: number;
+}
+
+export interface SavedProblem {
+  id: string;
+  slug: string;
+  /** 홀드가 잠겨 이름·설명만 고쳤으면 true */
+  holdsLocked: boolean;
+}
+
+export type ProblemFailure = 'login' | 'invalid' | 'not_found' | 'locked' | 'server';
+export type ProblemResultOf<T> = { ok: true; value: T } | { ok: false; reason: ProblemFailure; message: string; errors: string[] };
+
 export interface Api {
   mode: 'mock' | 'supabase';
   getGymData(gymSlug: string): Promise<GymData>;
@@ -226,6 +261,14 @@ export interface Api {
   /** 올린 사람만: 지우면 저장소 파일도 지움 */
   deleteVideo(id: string): Promise<void>;
   setVideoLike(id: string, liked: boolean): Promise<{ likeCount: number; likedByMe: boolean }>;
+
+  // 유저 문제
+  /** 만들기·고치기: 서버가 금칙어·홀드 규칙·잠금을 확인. 공개하면 slug(공유 링크) */
+  saveUserProblem(input: UserProblemInput): Promise<ProblemResultOf<SavedProblem>>;
+  /** 영상이 없으면 지우고, 있으면 보관 */
+  deleteUserProblem(id: string): Promise<ProblemResultOf<'deleted' | 'archived'>>;
+  /** 내가 만든 유저 문제 (임시 저장·보관 포함, 최근 고친 순) */
+  listMyProblems(): Promise<MyProblem[]>;
 
   /** 관리자 알림 (저장 사용량 80% 등). 관리자 + 비밀번호 세션만 */
   getAdminAlerts(): Promise<AdminAlert[]>;

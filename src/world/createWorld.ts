@@ -1,7 +1,7 @@
 // 3D 월드 (PRD US-002): "3D로 보기"를 눌렀을 때만 이 모듈과 three.js를 내려받음.
 // 화면(React)은 아래 API로만 조작함:
 //   selectProblem(id), highlightHolds(holdIds, style), clearHighlight(), setFloor(id),
-//   focusSection(wallKey, secIndex), showOverview(), focusEquipment(type), setMode('browse' | 'pick'),
+//   focusSection(wallKey, secIndex), showOverview(), focusEquipment(type), setMode('browse' | 'pick'), showRoles(roles, dim),
 //   on('holdClick', fn), dispose()
 // 렌더는 바뀔 때만 (가만히 있으면 그리지 않음). 그림자·후처리 없음
 import * as THREE from 'three';
@@ -10,7 +10,7 @@ import { createMaterials } from './scene/materials.js';
 import { resolveVertices, buildFacets } from './scene/facets.js';
 import { stageSpan, buildStage, buildBackdrop, buildLights } from './scene/stage.js';
 import { createViews } from './views.js';
-import { buildHoldLayer } from './holdMeshes.ts';
+import { buildHoldLayer, type EmphasisDim } from './holdMeshes.ts';
 import { wallModel, type Facet } from '../domain/geometry.ts';
 import type { HoldRole } from '../domain/holds.ts';
 import type { HoldRow, ProblemRow } from '../api/types.ts';
@@ -28,6 +28,8 @@ export interface WorldApi {
   showOverview(): void;
   focusEquipment(type: string): boolean;
   setMode(mode: WorldMode): void;
+  /** 홀드 역할 표시 (유저 문제 만들기 pick 모드): 고른 홀드만 원래 색 + 역할 글자, 나머지는 dim 만큼 어둡게 */
+  showRoles(roles: Map<string, HoldRole>, dim?: EmphasisDim): void;
   on(event: 'holdClick', fn: Listener): () => void;
   /** 화면을 가리는 UI가 바뀌었을 때 (섹션 보기 카메라가 그 사이에 벽을 담음) */
   refit(): void;
@@ -84,11 +86,7 @@ export function createWorld({ container, holds, problems, getInsets }: WorldOpti
 
   type SectionDatum = (typeof sectionData)[number];
   const extentOf = (data: SectionDatum) => {
-    const xs = [
-      ...data.facets.flatMap((f: { v: string[] }) => f.v.map((id) => verts[id].x)),
-      ...data.floor,
-      ...data.roof,
-    ] as number[];
+    const xs = [...data.facets.flatMap((f: { v: string[] }) => f.v.map((id) => verts[id].x)), ...data.floor, ...data.roof] as number[];
     return [Math.min(...xs), Math.max(...xs)];
   };
   const extents = sectionData.map(extentOf);
@@ -159,7 +157,9 @@ export function createWorld({ container, holds, problems, getInsets }: WorldOpti
         requestRender();
       } else layer.pulse(0);
       renderer.render(scene, camera);
-      if (import.meta.env.DEV) (window as unknown as { __renderCount: number }).__renderCount = ((window as unknown as { __renderCount?: number }).__renderCount ?? 0) + 1;
+      if (import.meta.env.DEV)
+        (window as unknown as { __renderCount: number }).__renderCount =
+          ((window as unknown as { __renderCount?: number }).__renderCount ?? 0) + 1;
     });
   }
 
@@ -246,7 +246,8 @@ export function createWorld({ container, holds, problems, getInsets }: WorldOpti
         requestRender();
         return;
       }
-      layer.setEmphasis(new Map<string, HoldRole>(p.holds.map((h) => [h.holdId, h.role])));
+      // 유저 문제는 공식 문제보다 나머지를 더 어둡게 (US-015)
+      layer.setEmphasis(new Map<string, HoldRole>(p.holds.map((h) => [h.holdId, h.role])), p.kind === 'user' ? 'user' : 'official');
       if (views.current !== p.sectionId) setView(p.sectionId);
       requestRender();
     },
@@ -276,6 +277,10 @@ export function createWorld({ container, holds, problems, getInsets }: WorldOpti
     focusEquipment() {
       // 지금 3D 모델에는 운동 장비(1층 그립·턱걸이 존)가 없음. 모델에 넣으면 여기서 카메라를 옮김
       return false;
+    },
+    showRoles(roles, dim = 'pick') {
+      layer.setEmphasis(roles, dim);
+      requestRender();
     },
     setMode(m) {
       mode = m;

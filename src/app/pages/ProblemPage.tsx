@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useGym } from '../gymView.ts';
+import { useApi } from '../ApiContext.tsx';
 import { ErrorState, Skeleton } from '../components/States.tsx';
 import { ProblemVideos } from '../components/Videos.tsx';
 import { WallView } from '../components/WallView.tsx';
@@ -39,6 +40,7 @@ async function share(title: string): Promise<string> {
 export function ProblemPage() {
   const { slug = '' } = useParams();
   const { view, isLoading, isError, refetch } = useGym();
+  const { session } = useApi();
   const [hold, setHold] = useState<string | null>(null);
   const [toast, setToast] = useState('');
   const p = view?.problemBySlug.get(slug);
@@ -57,7 +59,11 @@ export function ProblemPage() {
   const sec = view.sectionById.get(p.sectionId)!;
   const g = gradeById(p.gradeId);
   const past = set.status === 'archived';
-  const badge = past ? null : removalBadge(set.plannedRemovalAt, todayYmd());
+  const kept = p.kind === 'user' && p.status === 'archived' && !past;
+  const badge = past || kept ? null : removalBadge(set.plannedRemovalAt, todayYmd());
+  const user = p.kind === 'user';
+  const mine = user && !!session && session.userId === p.creatorId;
+  const open = p.status === 'active' && !past;
 
   return (
     <div className="page problem-page">
@@ -85,15 +91,30 @@ export function ProblemPage() {
         <div className="row wrap">
           <GradeChip gradeId={p.gradeId} proposed={p.kind === 'user'} />
           <span className="muted">단계 {g.level}</span>
-          {p.kind === 'user' && <span className="badge">유저 문제</span>}
+          {user && <span className="badge user-badge">유저 문제</span>}
           {past && <span className="badge">지난 문제</span>}
+          {kept && <span className="badge">보관된 문제</span>}
           {badge && <span className="badge warn">{badge}</span>}
+          {mine && (
+            <Link to={`/gym/ara/problems/${p.slug}/edit`} className="btn btn-small btn-ghost edit-link">
+              고치기
+            </Link>
+          )}
         </div>
       </header>
 
       <div className="problem-layout">
         <div className="problem-wall">
-          <WallView view={view} set={set} emphasis={emphasis} onHoldClick={setHold} selected={hold} problemSlug={p.slug} fitTo="emphasis" />
+          <WallView
+            view={view}
+            set={set}
+            emphasis={emphasis}
+            onHoldClick={setHold}
+            selected={hold}
+            problemSlug={p.slug}
+            fitTo="emphasis"
+            dim={user ? 'user' : 'official'}
+          />
         </div>
         <div className="problem-info">
           <dl className="info-grid">
@@ -117,22 +138,26 @@ export function ProblemPage() {
                 </dd>
               </>
             )}
-            <dt>{p.kind === 'user' ? '만든 사람' : '세터'}</dt>
+            <dt>{user ? '만든 사람' : '세터'}</dt>
             <dd>
-              {p.kind === 'user' ? (
-                <Link to={`/u/${encodeURIComponent(p.creatorNickname ?? '')}`}>{p.creatorNickname}</Link>
+              {user ? (
+                p.creatorNickname ? (
+                  <Link to={`/u/${encodeURIComponent(p.creatorNickname)}`}>{p.creatorNickname}</Link>
+                ) : (
+                  <span className="muted">탈퇴한 사용자</span>
+                )
               ) : (
                 (p.setterName ?? '세터')
               )}
             </dd>
-            <dt>세팅일</dt>
-            <dd>{formatDate(set.setAt)}</dd>
+            <dt>{user ? '만든 날' : '세팅일'}</dt>
+            <dd>{formatDate(user ? p.createdAt.slice(0, 10) : set.setAt)}</dd>
           </dl>
           {p.description && <p className="description">{p.description}</p>}
 
           {/* 2단계 자리: 기록 버튼(플래시·완등·시도), 체감 난이도, 리치 의존 배지, 체형별 완등 인원 (US-024 ~ US-030) */}
 
-          <ProblemVideos problemId={p.id} fallbackCount={p.videoCount} uploadHref={`/record/video?problem=${p.slug}`} />
+          <ProblemVideos problemId={p.id} fallbackCount={p.videoCount} uploadHref={open ? `/record/video?problem=${p.slug}` : undefined} />
 
           {/* 2단계 자리: 대화 탭 (US-032) */}
         </div>

@@ -29,6 +29,8 @@ export const HOLD_TYPE_ORDER = Object.keys(HOLD_TYPES) as HoldType[];
 
 export const ROLE_LETTER: Record<HoldRole, string> = { start: 'S', hand: 'H', foot: 'F', top: 'T' };
 export const ROLE_LABEL: Record<HoldRole, string> = { start: '시작', hand: '손', foot: '발', top: '완등' };
+/** 역할 글자 배지 색 (2D 정면도·만들기 팔레트) */
+export const ROLE_COLOR: Record<HoldRole, string> = { start: '#1f7a3d', hand: '#2b2b2e', foot: '#6b6b70', top: '#b3261e' };
 
 // 홀드 색 이름표 (사진에서 잰 색을 가장 가까운 이름으로, PRD 7.3절 3)
 export const HOLD_COLOR_NAMES: Record<string, string> = {

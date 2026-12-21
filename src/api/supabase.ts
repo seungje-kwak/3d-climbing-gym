@@ -16,7 +16,9 @@ import type {
   AuthResult,
   GymData,
   HoldRow,
+  ProblemResultOf,
   ProblemRow,
+  SavedProblem,
   Session,
   SetRow,
   UploadTicket,
@@ -83,6 +85,7 @@ interface DbProblem {
   grade_id: GradeId | null;
   proposed_grade_id: GradeId | null;
   setter_name: string | null;
+  creator_id: string | null;
   foot_rule: FootRule;
   description: string;
   angle_class: AngleClass;
@@ -95,6 +98,32 @@ interface DbProblem {
   problem_holds: { hold_id: string; role: HoldRole }[];
   videos: { count: number }[];
 }
+
+const PROBLEM_COLUMNS =
+  'id, slug, kind, set_id, name, grade_id, proposed_grade_id, setter_name, creator_id, foot_rule, description, angle_class, main_hold_type, style_tags, status, created_at, sections(key), creator:profiles(nickname), problem_holds(hold_id, role), videos(count)';
+
+/** 문제 행 → 화면용 (영상 수는 게시된 공개 영상만 센 videos(count)) */
+const toProblem = (p: DbProblem): ProblemRow => ({
+  id: p.id,
+  slug: p.slug,
+  kind: p.kind,
+  sectionId: p.sections.key,
+  setId: p.set_id,
+  name: p.name,
+  gradeId: (p.grade_id ?? p.proposed_grade_id)!,
+  setterName: p.setter_name,
+  creatorId: p.creator_id,
+  creatorNickname: p.creator?.nickname ?? null,
+  footRule: p.foot_rule,
+  description: p.description,
+  angleClass: p.angle_class,
+  mainHoldType: p.main_hold_type,
+  styleTags: p.style_tags,
+  status: p.status,
+  holds: p.problem_holds.map((h) => ({ holdId: h.hold_id, role: h.role })),
+  videoCount: p.videos[0]?.count ?? 0,
+  createdAt: p.created_at,
+});
 
 interface DbVideo {
   id: string;
@@ -186,7 +215,17 @@ export function createSupabaseApi(): Api {
 
   type Fn<T> = VideoResultOf<T>;
   const videoCall = <T>(body: Record<string, unknown>) =>
-    call<Fn<T>>('videos', body).catch((e: unknown): Fn<T> => ({ ok: false, reason: 'server', message: e instanceof Error ? e.message : '잠시 뒤 다시 해 주세요' }));
+    call<Fn<T>>('videos', body).catch(
+      (e: unknown): Fn<T> => ({ ok: false, reason: 'server', message: e instanceof Error ? e.message : '잠시 뒤 다시 해 주세요' }),
+    );
+
+  const problemCall = <T>(body: Record<string, unknown>) =>
+    call<ProblemResultOf<T>>('user-problems', body)
+      .then((r): ProblemResultOf<T> => (r.ok ? r : { ...r, errors: r.errors?.length ? r.errors : [r.message] }))
+      .catch((e: unknown): ProblemResultOf<T> => {
+        const message = e instanceof Error ? e.message : '잠시 뒤 다시 해 주세요';
+        return { ok: false, reason: 'server', message, errors: [message] };
+      });
 
   async function myId(): Promise<string | null> {
     const { data } = await sb.auth.getSession();
@@ -199,7 +238,9 @@ export function createSupabaseApi(): Api {
     const me = await myId();
     const ids = rows.map((v) => v.id);
     const uploaders = [...new Set(rows.map((v) => v.uploader_id))];
-    const privateIds = rows.filter((v) => v.provider === 'upload' && (v.visibility === 'private' || v.status !== 'published') && v.uploader_id === me).map((v) => v.id);
+    const privateIds = rows
+      .filter((v) => v.provider === 'upload' && (v.visibility === 'private' || v.status !== 'published') && v.uploader_id === me)
+      .map((v) => v.id);
     const [names, counts, mine, signed] = await Promise.all([
       sb.from('profiles').select('id, nickname').in('id', uploaders),
       sb.from('video_like_counts').select('video_id, likes').in('video_id', ids),
@@ -270,18 +311,20 @@ export function createSupabaseApi(): Api {
       const [sets, holds, problems] = await Promise.all([
         sb
           .from('sets')
-          .select('id, set_no, source, status, set_at, removed_at, planned_removal_at, position_error_cm, sections(key), set_photos(file_key, width, height)')
+          .select(
+            'id, set_no, source, status, set_at, removed_at, planned_removal_at, position_error_cm, sections(key), set_photos(file_key, width, height)',
+          )
           .eq('gym_id', gym.id)
           .in('status', ['active', 'archived']),
         sb
           .from('holds')
-          .select('id, set_id, key, kind, facet, pos_x, pos_y, pos_z, rot_deg, size_w_cm, size_h_cm, type, color_hex, color_name, on_volume_key, photo_polygon')
+          .select(
+            'id, set_id, key, kind, facet, pos_x, pos_y, pos_z, rot_deg, size_w_cm, size_h_cm, type, color_hex, color_name, on_volume_key, photo_polygon',
+          )
           .eq('gym_id', gym.id),
         sb
           .from('problems')
-          .select(
-            'id, slug, kind, set_id, name, grade_id, proposed_grade_id, setter_name, foot_rule, description, angle_class, main_hold_type, style_tags, status, created_at, sections(key), creator:profiles(nickname), problem_holds(hold_id, role), videos(count)',
-          )
+          .select(PROBLEM_COLUMNS)
           .eq('gym_id', gym.id)
           .in('status', ['active', 'archived'])
           .eq('videos.status', 'published')
@@ -322,26 +365,7 @@ export function createSupabaseApi(): Api {
           onVolumeKey: h.on_volume_key ?? undefined,
           photoPolygon: h.photo_polygon ?? undefined,
         }));
-      const problemRows: ProblemRow[] = (problems.data as unknown as DbProblem[]).map((p) => ({
-        id: p.id,
-        slug: p.slug,
-        kind: p.kind,
-        sectionId: p.sections.key,
-        setId: p.set_id,
-        name: p.name,
-        gradeId: (p.grade_id ?? p.proposed_grade_id)!,
-        setterName: p.setter_name,
-        creatorNickname: p.creator?.nickname ?? null,
-        footRule: p.foot_rule,
-        description: p.description,
-        angleClass: p.angle_class,
-        mainHoldType: p.main_hold_type,
-        styleTags: p.style_tags,
-        status: p.status,
-        holds: p.problem_holds.map((h) => ({ holdId: h.hold_id, role: h.role })),
-        videoCount: p.videos[0]?.count ?? 0,
-        createdAt: p.created_at,
-      }));
+      const problemRows = (problems.data as unknown as DbProblem[]).map(toProblem);
       const data: GymData = { gym: { slug: gym.slug, name: gym.name }, sets: setRows, holds: holdRows, problems: problemRows };
       return data;
     },
@@ -403,7 +427,11 @@ export function createSupabaseApi(): Api {
 
     async getLoginNotices() {
       const { data } = await sb.from('login_notices').select('id, created_at, message').eq('for_device', deviceId());
-      return (data ?? []).map((n: { id: string; created_at: string; message: string }) => ({ id: n.id, at: n.created_at, message: n.message }));
+      return (data ?? []).map((n: { id: string; created_at: string; message: string }) => ({
+        id: n.id,
+        at: n.created_at,
+        message: n.message,
+      }));
     },
 
     async dismissLoginNotice(id) {
@@ -412,7 +440,11 @@ export function createSupabaseApi(): Api {
 
     async joinCodeRequired() {
       // 가입 코드 값은 서버에서만 확인. 켜져 있는지만 config에 공개로 둠
-      const { data } = await sb.from('gyms').select('config').eq('id', gymId ?? '').maybeSingle();
+      const { data } = await sb
+        .from('gyms')
+        .select('config')
+        .eq('id', gymId ?? '')
+        .maybeSingle();
       return !!(data?.config as { join_code_enabled?: boolean } | undefined)?.join_code_enabled;
     },
 
@@ -466,9 +498,39 @@ export function createSupabaseApi(): Api {
       return { likeCount: (data as { likes: number } | null)?.likes ?? 0, likedByMe: liked };
     },
 
+    // 유저 문제: 쓰기는 서버 함수(user-problems)만. 읽기는 RLS로 공개 문제 + 내 임시 저장
+    async saveUserProblem(input) {
+      return problemCall<SavedProblem>({ action: 'save', ...input });
+    },
+    async deleteUserProblem(id) {
+      return problemCall<'deleted' | 'archived'>({ action: 'delete', id });
+    },
+    async listMyProblems() {
+      const me = await myId();
+      if (!me) return [];
+      const [rows, locks] = await Promise.all([
+        sb
+          .from('problems')
+          .select(PROBLEM_COLUMNS)
+          .eq('kind', 'user')
+          .eq('creator_id', me)
+          .eq('videos.status', 'published')
+          .eq('videos.visibility', 'public')
+          .order('updated_at', { ascending: false }),
+        sb.rpc('my_problem_video_counts'),
+      ]);
+      if (rows.error) throw rows.error;
+      const lock = new Map(((locks.data ?? []) as { problem_id: string; videos: number }[]).map((l) => [l.problem_id, l.videos]));
+      return (rows.data as unknown as DbProblem[]).map((p) => ({ ...toProblem(p), lockVideos: lock.get(p.id) ?? 0 }));
+    },
+
     async getAdminAlerts() {
       // RLS: 관리자 + 비밀번호 세션만 읽힘. 그 밖에는 빈 목록
-      const { data } = await sb.from('admin_alerts').select('id, kind, message, created_at').is('resolved_at', null).order('created_at', { ascending: false });
+      const { data } = await sb
+        .from('admin_alerts')
+        .select('id, kind, message, created_at')
+        .is('resolved_at', null)
+        .order('created_at', { ascending: false });
       return (data ?? []).map((a: { id: string; kind: 'storage' | 'instagram'; message: string; created_at: string }) => ({
         id: a.id,
         kind: a.kind,

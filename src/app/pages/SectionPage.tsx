@@ -34,6 +34,13 @@ export function SectionPage() {
       ) : (
         <Empty>이 섹션은 아직 세팅 정보가 없어요</Empty>
       )}
+      {set && (view.holdsBySet.get(set.id)?.length ?? 0) > 0 && (
+        <div className="row section-make">
+          <Link to={`/gym/ara/problems/new?section=${sec.id}`} className="btn btn-small btn-ghost">
+            이 섹션에 유저 문제 만들기
+          </Link>
+        </div>
+      )}
       <ProblemList problems={problems} view={view} />
       {hold && <HoldSheet view={view} holdId={hold} onClose={() => setHold(null)} />}
     </div>

@@ -9,6 +9,7 @@ import { mainHoldType, validateProblemHolds } from '../domain/problem.ts';
 import { todayYmd, daysBetween } from '../domain/format.ts';
 import { snapshotToGymData } from './fromSnapshot.ts';
 import { createMockVideoApi, mockVideoCounts, type MockVideo } from './mockVideos.ts';
+import { createMockUserProblemApi, toProblemRow, type MockUserProblem } from './mockUserProblems.ts';
 import type { Api, AuthResult, GymData, LoginNotice, ProblemRow, Session, SignupInput } from './types.ts';
 
 const DB_KEY = 'fb-mock-db-v1';
@@ -35,6 +36,8 @@ interface MockDb {
   joinCode: string | null;
   /** 영상 (US-009~012). 예전에 저장한 DB에는 없을 수 있음 */
   videos?: MockVideo[];
+  /** 유저 문제 (US-013~015). 시연용 데모 문제는 여기 없이 늘 보임 */
+  userProblems?: MockUserProblem[];
 }
 
 interface StoredSession {
@@ -129,6 +132,7 @@ function demoUserProblems(data: GymData): ProblemRow[] {
       name,
       gradeId: grade as ProblemRow['gradeId'],
       setterName: null,
+      creatorId: 'demo',
       creatorNickname: '데모',
       footRule: 'free',
       description: '시연용 유저 문제예요.',
@@ -209,6 +213,22 @@ export function createMockApi(): Api {
     return gymCache;
   }
 
+  const nicknameOf = (userId: string) => {
+    const acc = loadDb().accounts.find((a) => a.userId === userId);
+    return !acc ? '알 수 없음' : acc.deletedAt ? '탈퇴한 사용자' : acc.nickname;
+  };
+  const publicCounts = () => mockVideoCounts(loadDb().videos ?? []);
+
+  /** 공개된 유저 문제 (활성·보관). 탈퇴한 사람의 문제는 바로 안 보임 (FR-5) */
+  function liveUserProblems(): ProblemRow[] {
+    const db = loadDb();
+    const gone = new Set(db.accounts.filter((a) => a.deletedAt).map((a) => a.userId));
+    const counts = mockVideoCounts(db.videos ?? []);
+    return (db.userProblems ?? [])
+      .filter((p) => (p.status === 'active' || p.status === 'archived') && !gone.has(p.creatorId))
+      .map((p) => toProblemRow(p, { nicknameOf, publicVideos: (id) => counts.get(id) ?? 0 }));
+  }
+
   const videoApi = createMockVideoApi({
     videos: () => loadDb().videos ?? [],
     save(videos) {
@@ -220,22 +240,41 @@ export function createMockApi(): Api {
       const cur = currentAccount();
       return cur ? { userId: cur.acc.userId } : null;
     },
-    nicknameOf: (userId) => {
-      const acc = loadDb().accounts.find((a) => a.userId === userId);
-      return !acc ? '알 수 없음' : acc.deletedAt ? '탈퇴한 사용자' : acc.nickname;
+    nicknameOf,
+    problemExists: async (problemId) =>
+      [...(await gymData()).problems, ...liveUserProblems()].some((p) => p.id === problemId && p.status === 'active'),
+  });
+
+  const userProblemApi = createMockUserProblemApi({
+    list: () => loadDb().userProblems ?? [],
+    save(list) {
+      const db = loadDb();
+      db.userProblems = list;
+      saveDb(db);
     },
-    problemExists: async (problemId) => (await gymData()).problems.some((p) => p.id === problemId && p.status === 'active'),
+    me: () => {
+      const cur = currentAccount();
+      return cur ? { userId: cur.acc.userId } : null;
+    },
+    nicknameOf,
+    gym: gymData,
+    lockVideos: (problemId) => (loadDb().videos ?? []).filter((v) => v.problemId === problemId).length,
+    publicVideos: (problemId) => publicCounts().get(problemId) ?? 0,
   });
 
   const api: Api = {
     mode: 'mock',
     ...videoApi,
+    ...userProblemApi,
 
     async getGymData() {
       const data = await gymData();
-      // 영상 수는 그때그때 (올리거나 지우면 바뀜)
-      const counts = mockVideoCounts(loadDb().videos ?? []);
-      return { ...data, problems: data.problems.map((p) => ({ ...p, videoCount: counts.get(p.id) ?? 0 })) };
+      // 영상 수·유저 문제는 그때그때 (올리거나 지우면 바뀜)
+      const counts = publicCounts();
+      return {
+        ...data,
+        problems: [...data.problems.map((p) => ({ ...p, videoCount: counts.get(p.id) ?? 0 })), ...liveUserProblems()],
+      };
     },
 
     async getAdminAlerts() {

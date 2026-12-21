@@ -25,6 +25,13 @@ import { NotFoundPage } from './pages/NotFoundPage.tsx';
 const World3DView = lazy(() => import('./pages/World3DView.tsx'));
 // 영상 올리기 화면도 따로 (영상 줄이기 라이브러리는 그 안에서 또 따로)
 const VideoUploadPage = lazy(() => import('./pages/VideoUploadPage.tsx'));
+// 유저 문제 만들기·고치기 (US-013·014)
+const ProblemEditorPage = lazy(() => import('./pages/ProblemEditorPage.tsx'));
+const editor = (
+  <Suspense fallback={<Loading />}>
+    <ProblemEditorPage />
+  </Suspense>
+);
 
 const routes: RouteObject[] = [
   {
@@ -34,7 +41,9 @@ const routes: RouteObject[] = [
       { path: '/gym/ara', element: <GymPage /> },
       { path: '/gym/ara/sections/:sectionId', element: <SectionPage /> },
       { path: '/gym/ara/problems', element: <AllProblemsPage /> },
+      { path: '/gym/ara/problems/new', element: editor },
       { path: '/gym/ara/problems/:slug', element: <ProblemPage /> },
+      { path: '/gym/ara/problems/:slug/edit', element: editor },
       { path: '/record', element: <RecordPage /> },
       {
         path: '/record/video',

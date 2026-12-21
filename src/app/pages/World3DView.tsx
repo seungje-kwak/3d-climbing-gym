@@ -1,5 +1,6 @@
 // 3D 월드 화면 (지연 로딩 묶음). 전체 화면, 왼쪽 위 "닫기"로 돌아감 (PRD 6절)
 // 주소 검색어로 시작 위치: ?problem=slug, ?section=comp-1, ?holds=id,id, ?equipment=pullupStation, ?floor=1F
+// ?pick=new|문제id: 유저 문제 홀드 고르기 (pick 모드, World3DPick.tsx). &from=만들기 화면 주소
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { createWorld, type WorldApi } from '../../world/createWorld.ts';
@@ -9,6 +10,7 @@ import { HoldSheet } from '../components/HoldSheet.tsx';
 import { IconClose } from '../components/Icons.tsx';
 import { Loading, ErrorState } from '../components/States.tsx';
 import { parseSectionId } from '../../domain/geometry.ts';
+import { World3DPick } from './World3DPick.tsx';
 
 const ORDER = ['overview', 'comp-3', 'comp-2', 'comp-1'];
 
@@ -27,11 +29,11 @@ export default function World3DView() {
   const [notice, setNotice] = useState('');
 
   const problem = view?.problemBySlug.get(params.get('problem') ?? '') ?? null;
+  const pickArg = params.get('pick');
+  const picking = useRef(false);
+  picking.current = pickArg !== null;
   // 3D에는 지금 세트(활성)의 홀드만
-  const holds = useMemo(
-    () => (view ? view.data.holds.filter((h) => view.setById.get(h.setId)?.status === 'active') : []),
-    [view],
-  );
+  const holds = useMemo(() => (view ? view.data.holds.filter((h) => view.setById.get(h.setId)?.status === 'active') : []), [view]);
 
   useLayoutEffect(() => {
     if (!view || !containerRef.current) return;
@@ -51,7 +53,8 @@ export default function World3DView() {
       setLabels(w.labelRects());
     };
     const offView = w.onViewChange(sync);
-    const offClick = w.on('holdClick', (id) => setHold(id));
+    // 고르는 중에는 홀드 시트 대신 World3DPick이 받음
+    const offClick = w.on('holdClick', (id) => !picking.current && setHold(id));
     setWorld(w);
     sync();
     if (import.meta.env.DEV) (window as unknown as { __worldApi: WorldApi }).__worldApi = w;
@@ -73,7 +76,7 @@ export default function World3DView() {
     const slug = params.get('problem');
     const section = params.get('section');
     const holdIds = (params.get('holds') ?? '').split(',').filter((h) => view.holdById.has(h));
-    world.clearHighlight();
+    if (!picking.current) world.clearHighlight();
     if (slug) {
       const p = view.problemBySlug.get(slug);
       if (p) world.selectProblem(p.id);
@@ -102,6 +105,11 @@ export default function World3DView() {
   const go = (id: string) => {
     // 3D 안의 이동은 기록을 남기지 않아 뒤로 가기 한 번에 원래 화면으로 돌아감
     const next = new URLSearchParams();
+    // 고르는 중이면 pick 값을 그대로 둠
+    for (const k of ['pick', 'from']) {
+      const v = params.get(k);
+      if (v !== null) next.set(k, v);
+    }
     if (id !== 'overview') next.set('section', id);
     setParams(next, { replace: true });
   };
@@ -119,8 +127,10 @@ export default function World3DView() {
     return () => removeEventListener('keydown', onKey);
   }, [hold]);
   const close = () => {
-    // 앱 안에서 넘어왔으면 뒤로, 3D 주소로 바로 들어왔으면 문제·문제 탭으로
+    // 앱 안에서 넘어왔으면 뒤로, 3D 주소로 바로 들어왔으면 문제·문제 탭 (고르는 중이면 만들기 화면)으로
     if (location.key !== 'default') navigate(-1);
+    else if (pickArg !== null)
+      navigate(params.get('from')?.startsWith('/gym/ara/problems/') ? params.get('from')! : '/gym/ara/problems/new');
     else navigate(problem ? `/gym/ara/problems/${problem.slug}` : '/gym/ara');
   };
 
@@ -131,25 +141,38 @@ export default function World3DView() {
   return (
     <div className="world">
       <div className="world-stage" ref={containerRef} data-testid="world-stage" />
-      <div className="world-top" ref={topRef}>
-        <button type="button" className="btn world-close" onClick={close}>
-          <IconClose size={18} /> 닫기
-        </button>
-        {problem && (
-          <div className="world-card">
-            <GradeChip gradeId={problem.gradeId} proposed={problem.kind === 'user'} />
-            <strong>{problem.name}</strong>
-            <Link to={`/gym/ara/problems/${problem.slug}`} className="btn btn-small btn-ghost">
-              문제 보기
-            </Link>
-          </div>
-        )}
-        {notice && (
-          <p className="world-notice" role="status">
-            {notice}
-          </p>
-        )}
-      </div>
+      {pickArg !== null && world && (
+        <World3DPick
+          world={world}
+          view={view}
+          pickArg={pickArg}
+          section={params.get('section')}
+          topRef={topRef}
+          bottomRef={bottomRef}
+          onDone={close}
+        />
+      )}
+      {pickArg === null && (
+        <div className="world-top" ref={topRef}>
+          <button type="button" className="btn world-close" onClick={close}>
+            <IconClose size={18} /> 닫기
+          </button>
+          {problem && (
+            <div className="world-card">
+              <GradeChip gradeId={problem.gradeId} proposed={problem.kind === 'user'} />
+              <strong>{problem.name}</strong>
+              <Link to={`/gym/ara/problems/${problem.slug}`} className="btn btn-small btn-ghost">
+                문제 보기
+              </Link>
+            </div>
+          )}
+          {notice && (
+            <p className="world-notice" role="status">
+              {notice}
+            </p>
+          )}
+        </div>
+      )}
       {current === 'overview' && (
         <div className="world-labels">
           {labels.map((r) => (
@@ -165,18 +188,22 @@ export default function World3DView() {
           ))}
         </div>
       )}
-      <div className="world-bottom" ref={bottomRef}>
-        <p className="world-hint muted small">
-          {current === 'overview' ? '섹션을 누르면 크게 봐요' : '끌어서 돌려 보기 · 확대 · 두 번 누르면 처음 시점 · 홀드를 누르면 그 홀드의 문제'}
-        </p>
-        <nav className="world-views" aria-label="3D 화면 선택">
-          {ORDER.map((id) => (
-            <button key={id} type="button" aria-pressed={current === id} onClick={() => go(id)}>
-              {sectionLabel(id)}
-            </button>
-          ))}
-        </nav>
-      </div>
+      {pickArg === null && (
+        <div className="world-bottom" ref={bottomRef}>
+          <p className="world-hint muted small">
+            {current === 'overview'
+              ? '섹션을 누르면 크게 봐요'
+              : '끌어서 돌려 보기 · 확대 · 두 번 누르면 처음 시점 · 홀드를 누르면 그 홀드의 문제'}
+          </p>
+          <nav className="world-views" aria-label="3D 화면 선택">
+            {ORDER.map((id) => (
+              <button key={id} type="button" aria-pressed={current === id} onClick={() => go(id)}>
+                {sectionLabel(id)}
+              </button>
+            ))}
+          </nav>
+        </div>
+      )}
       {hold && <HoldSheet view={view} holdId={hold} onClose={() => setHold(null)} in3d />}
     </div>
   );

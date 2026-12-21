@@ -2,19 +2,24 @@
 // 사진 좌표 윤곽은 사진 세팅 등록(US-019~023)에서 만들어짐
 import type { HoldRow, SetPhotoRow } from '../../api/types.ts';
 import { ROLE_LETTER, type HoldRole } from '../../domain/holds.ts';
+import type { DimLevel } from './WallElevation.tsx';
 import { usePanZoom } from './usePanZoom.ts';
+
+const MASK_OPACITY: Record<DimLevel, number> = { official: 0.55, user: 0.72, pick: 0.35 };
 
 export function SetPhoto({
   photo,
   holds,
   emphasis,
   onHoldClick,
+  dim = 'official',
   label,
 }: {
   photo: SetPhotoRow;
   holds: HoldRow[];
   emphasis?: Map<string, HoldRole> | null;
   onHoldClick?: (holdId: string) => void;
+  dim?: DimLevel;
   label: string;
 }) {
   const pz = usePanZoom(photo.width, photo.height, null);
@@ -33,12 +38,13 @@ export function SetPhoto({
                 <polygon key={h.id} points={pts(h)} fill="#000" />
               ))}
             </mask>
-            <rect width={photo.width} height={photo.height} fill="#000" opacity={0.55} mask="url(#photo-mask)" />
+            <rect width={photo.width} height={photo.height} fill="#000" opacity={MASK_OPACITY[dim]} mask="url(#photo-mask)" />
           </>
         )}
         {withShape.map((h) => {
           const role = emphasis?.get(h.id);
-          if (emphasis?.size && !role) return null;
+          // 고르는 중에는 안 고른 홀드도 누를 수 있게 윤곽을 둠
+          if (emphasis?.size && !role && dim !== 'pick') return null;
           const [cx, cy] = h.photoPolygon!.reduce((s, p) => [s[0] + p[0], s[1] + p[1]], [0, 0]).map((v) => v / h.photoPolygon!.length);
           return (
             <g
@@ -46,7 +52,7 @@ export function SetPhoto({
               className="photo-hold"
               role={onHoldClick ? 'button' : undefined}
               tabIndex={onHoldClick ? 0 : undefined}
-              aria-label={onHoldClick ? `${h.key} ${h.colorName}` : undefined}
+              aria-label={onHoldClick ? `${h.key} ${h.colorName}${role ? ` · ${ROLE_LETTER[role]}` : ''}` : undefined}
               onClick={() => onHoldClick && !pz.wasDrag() && onHoldClick(h.id)}
             >
               <polygon points={pts(h)} />

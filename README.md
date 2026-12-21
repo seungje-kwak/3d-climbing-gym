@@ -30,7 +30,7 @@ npm install
 npm run dev
 ```
 
-`.env`가 없거나 `VITE_SUPABASE_URL`이 비어 있으면 **시연 모드**로 돕니다. 데이터는 브라우저(localStorage)에만 저장되고, 화면 맨 위에 그렇다고 표시됩니다. 시연 모드에서 올린 영상은 이 브라우저의 IndexedDB에 저장되고, 인스타그램 링크는 Meta에 묻지 않습니다 (코드가 `private`로 시작하면 비공개 게시물로 흉내). 끊김·이어 올리기를 보려면 콘솔에서 `localStorage.setItem('fb-mock-fail-next-part', '3')`(다음 세 번의 조각 올리기를 끊음). localStorage를 못 쓰는 곳(사생활 보호 모드, 샌드박스 프레임)에서는 메모리에만 두고 새로고침하면 사라진다고 표시합니다. 시연 모드에서는 `내 정보`에서 내 계정에 관리자 역할을 줄 수 있습니다.
+`.env`가 없거나 `VITE_SUPABASE_URL`이 비어 있으면 **시연 모드**로 돕니다. 데이터는 브라우저(localStorage)에만 저장되고, 화면 맨 위에 그렇다고 표시됩니다. 시연 모드에서 올린 영상은 이 브라우저의 IndexedDB에 저장되고, 인스타그램 링크는 Meta에 묻지 않습니다 (코드가 `private`로 시작하면 비공개 게시물로 흉내). 끊김·이어 올리기를 보려면 콘솔에서 `localStorage.setItem('fb-mock-fail-next-part', '3')`(다음 세 번의 조각 올리기를 끊음). localStorage를 못 쓰는 곳(사생활 보호 모드, 샌드박스 프레임)에서는 메모리에만 두고 새로고침하면 사라진다고 표시합니다. 시연 모드에서는 `내 정보`에서 내 계정에 관리자 역할을 줄 수 있습니다. 시연 모드의 금칙어는 `금칙어` 하나입니다 (유저 문제 이름 검사를 볼 수 있게).
 
 | 명령 | 하는 일 |
 |---|---|
@@ -38,8 +38,8 @@ npm run dev
 | `npm run build` | 배포용 빌드 → `dist/` (`dist/404.html`, `_redirects`로 깊은 주소도 열림) |
 | `npm run build:artifact` | claude.ai 아티팩트로 올리는 시연판 → `dist-artifact/` (상대 경로, 주소 대신 메모리 안에서 화면 이동, 언제나 시연 모드) |
 | `npm run lint` · `npm run typecheck` | ESLint · TypeScript 검사 |
-| `npm test` | Vitest: 도메인 계산(영상 줄이기 설정·크기 검사·조각 계획·인스타그램 주소 포함) + 올리기(이어 올리기) + RLS(PGlite) + 서버 함수 공유 규칙 |
-| `npm run e2e` | Playwright: 390px·1440px에서 둘러보기·3D 지연 로딩·로그인·영상(`e2e/fixtures`의 실제 영상 파일로 줄이기·올리기·끊김 뒤 이어 올리기·인스타그램·고치기·지우기) |
+| `npm test` | Vitest: 도메인 계산(영상 줄이기 설정·크기 검사·조각 계획·인스타그램 주소, 유저 문제 규칙·홀드 고르기 포함) + 올리기(이어 올리기) + 목 유저 문제 + RLS(PGlite) + 서버 함수 공유 규칙 |
+| `npm run e2e` | Playwright: 390px·1440px에서 둘러보기·3D 지연 로딩·로그인·영상(`e2e/fixtures`의 실제 영상 파일로 줄이기·올리기·끊김 뒤 이어 올리기·인스타그램·고치기·지우기)·유저 문제(고르기·규칙·임시 저장 복원·공개·3D로 고르기·잠금·보관) |
 | `npm run import:procedural` | 개발용 가상 세트 → `supabase/seed/procedural.snapshot.json` (같은 시드면 같은 결과) |
 | `npm run seed [-- --dev]` | Supabase DB에 암장·벽·섹션 (`--dev`면 가상 세트도). 운영 DB에는 `--dev`를 쓰지 마세요 |
 
@@ -48,11 +48,11 @@ npm run dev
 1. Supabase 프로젝트를 만들거나 로컬에서 `supabase start`
 2. `supabase/migrations/`를 적용 (`supabase db push` 또는 `supabase db reset`)
 3. 서버 함수 비밀값: `supabase/functions/.env.example`을 `supabase/functions/.env`로 복사해 R2 키·버킷 이름·공개 주소를 채우고 `supabase secrets set --env-file supabase/functions/.env`
-4. 서버 함수 배포: `supabase functions deploy check-id signup-by-id login-by-id account videos instagram-check`
+4. 서버 함수 배포: `supabase functions deploy check-id signup-by-id login-by-id account videos instagram-check user-problems`
 5. `.env.example`을 `.env`로 복사하고 `VITE_SUPABASE_URL`·`VITE_SUPABASE_ANON_KEY`·`VITE_FILES_BASE_URL`·`SUPABASE_SERVICE_ROLE_KEY`를 채움
 6. `npm run seed -- --dev`
 7. 예약 작업 (대시보드 Integrations → Cron, 또는 `pg_cron`·`pg_net`):
-   - 하루 한 번 `select public.daily_cleanup();` — 시도 기록·탈퇴 계정 정리, 하루 넘게 "올리는 중"인 영상 행 정리, 저장 사용량 80% 알림
+   - 하루 한 번 `select public.daily_cleanup();` — 시도 기록·탈퇴 계정 정리(탈퇴 30일 뒤: 영상 없는 유저 문제는 지우고, 남의 영상이 달린 문제는 보관), 하루 넘게 "올리는 중"인 영상 행 정리, 저장 사용량 80% 알림
    - 한 시간에 한 번 `instagram-check` 서버 함수를 서비스 키로 호출 — 인스타그램 링크 40개씩 상태 확인 (oEmbed 한도 안)
 
 서비스 키(`SUPABASE_SERVICE_ROLE_KEY`)와 R2 키는 시드 스크립트와 서버 함수에서만 씁니다. 브라우저 코드에는 들어가지 않습니다.
@@ -65,6 +65,13 @@ npm run dev
 - 두 버킷 모두 수명 규칙: **완료되지 않은 멀티파트 업로드는 1일 뒤 중단** (끊기고 다시 오지 않은 조각 정리)
 - 영상 행과 파일은 `videos` 서버 함수만 만들고 고치고 지웁니다 (`create`·`resume`·`complete`·`cancel`·`update`·`delete`·`urls`·`instagram`). 브라우저는 영상 행을 직접 쓸 수 없고(RLS), 좋아요만 직접 씁니다
 
+#### 유저 문제 (US-013~015)
+
+- 유저 문제와 그 홀드는 `user-problems` 서버 함수만 만들고 고치고 지웁니다 (`save`·`delete`). 브라우저는 직접 쓸 수 없습니다(RLS). 서버가 홀드를 DB에서 다시 읽어 **같은 섹션의 활성 세트**인지, 시작·완등 개수 같은 규칙, 이름 금칙어, 영상이 달렸는지(홀드 잠금)를 확인합니다
+- 규칙은 `src/domain/userProblem.ts` 한 곳에 있고 서버 함수는 그 복사본(`supabase/functions/_shared/userProblem.ts`)을 씁니다 (`shared-rules.test.ts`가 같은지 확인)
+- 임시 저장(`draft`)은 만든 사람만 보고, 공개하면 `u-` + 6글자 slug와 공유 링크가 생깁니다. 영상이 하나라도 달리면(남의 나만 보기 영상 포함) 이름·설명만 고칠 수 있고, 지우기는 보관(`archived`)이 됩니다
+- 탈퇴한 사람의 유저 문제는 바로 안 보입니다 (세터·관리자는 봄)
+
 ## 주소
 
 | 주소 | 화면 |
@@ -75,15 +82,19 @@ npm run dev
 | `/gym/ara/problems` | 전체 문제 목록 (`?kind=user&grade=blue&sort=new`) |
 | `/gym/ara/problems/:slug` | 문제 상세 (예: `comp-1-3`, 다음 세트부터 `comp-1-s2-3`) |
 | `/gym/ara/problems/:slug?video=:id` | 문제 상세에서 그 영상 재생 창을 연 채로 |
-| `/record` | 기록 탭: 영상 올리기 · 인스타그램 링크 공유 · 내 영상 |
+| `/gym/ara/problems/new` | 유저 문제 만들기 (`?section=comp-2`면 그 섹션으로 시작) |
+| `/gym/ara/problems/:slug/edit` | 내 유저 문제 고치기 (임시 저장 이어서 만들기 포함)·지우기 |
+| `/record` | 기록 탭: 영상 올리기 · 인스타그램 링크 공유 · 유저 문제 만들기 · 내 영상 · 내 문제 |
 | `/record/video` | 영상 올리기 (`?mode=file` 또는 `?mode=link`, `?problem=:slug`면 그 문제가 골라진 채로) |
 | `/videos/:id/edit` | 내 영상 고치기·지우기 |
-| `/gym/ara/3d` | 3D 월드 (`?problem=` `?section=` `?holds=` `?equipment=` `?floor=`) |
+| `/gym/ara/3d` | 3D 월드 (`?problem=` `?section=` `?holds=` `?equipment=` `?floor=`, 유저 문제 홀드 고르기는 `?pick=new` 또는 `?pick=:문제id`) |
 | `/login` · `/signup` · `/me` · `/u/:nickname` · `/admin` · `/about` | 로그인 · 가입 · 내 정보 · 프로필 · 관리 · 앱 정보 |
 
 예전 3D 페이지 주소(`/#comp-1`, `/?floor=1F&problem=…`)로 들어오면 `/gym/ara/3d`의 같은 화면으로 옮겨집니다.
 
 3D 화면 조작: 아래 버튼 `전체 · 컴피 3 · 컴피 2 · 컴피 1`, 전체 보기의 초록 라벨, 키보드 `Esc`(전체)·`1` `2` `3`, 드래그로 돌려 보기, 휠·핀치로 확대, 더블클릭으로 처음 시점, 홀드를 누르면 그 홀드의 문제 시트. 왼쪽 위 `닫기`로 원래 화면에 돌아갑니다.
+
+유저 문제 만들기: 섹션을 고르고, 역할(`S` 시작 · `H` 손 · `F` 발 · `T` 완등)을 고른 뒤 정면도(또는 세팅 사진)의 홀드를 누릅니다. 같은 역할로 다시 누르면 빠지고, 다른 역할로 누르면 역할만 바뀝니다. 키보드로는 홀드에 Tab으로 가서 Enter. 하던 작업은 이 브라우저에 저절로 남아 다시 열면 이어집니다. `3D로 고르기`를 누르면 3D 월드가 pick 모드로 열려 같은 방식으로 고르고, `다 골랐어요`로 돌아오면 그대로 이어집니다.
 
 ## PRD와 다르게 만든 점
 
@@ -94,6 +105,10 @@ npm run dev
 - Docker가 없는 환경에서도 돌도록 RLS 테스트는 PGlite(브라우저·Node용 Postgres)에 Supabase `auth` 흉내를 얹어 돌립니다 (`supabase/tests/`).
 - 영상 줄이기는 PRD의 "WebCodecs + MP4 묶기 라이브러리"를 [mediabunny](https://mediabunny.dev)(디코드·크기 조절·인코드·MP4 묶기를 한 번에)로 했습니다. 소리는 AAC로 담고, 브라우저가 AAC를 못 만들면 Opus, 그것도 안 되면 소리 없이 올리고 그렇다고 알립니다.
 - "완등 기록도 남길까요?" 체크(US-010)는 기록 기능이 열리는 2단계에서 붙입니다.
+- 유저 문제는 "홀드 정보가 있는 활성 세트"에서만 만들 수 있습니다(US-013). 사진 세팅 등록·세팅 도구 파일로 들어온 세트가 아직 없어서, 지금은 개발용 가상 세트(`procedural`)도 홀드 정보가 있는 세트로 봅니다. 실제 세트가 들어오면 그대로 그 세트에서 만들게 됩니다.
+- 유저 문제의 "기록이 생기면 홀드 잠금"(US-014)은 기록 기능(2단계)이 없어서 지금은 영상만 셉니다. 기록이 생기면 `my_problem_video_counts`와 서버 함수의 잠금 검사에 더합니다.
+- 임시 저장(`draft`)에서는 시작·완등 개수 규칙을 따지지 않습니다 (만드는 중에도 저장할 수 있게). 섹션·세트·중복·40개 규칙과 이름·제안 난이도는 임시 저장에도 따집니다.
+- 유저 문제 표시(US-015): 고른 홀드 말고 나머지는 공식 문제보다 더 어둡게 합니다 (정면도 불투명도 20% → 10%, 세팅 사진 가림 55% → 72%, 3D 어둡게 0.9 → 0.96). 고르는 중에는 나머지도 눌러야 하므로 덜 어둡게 합니다 (45%).
 
 ## 벽 모양 고치기 (`src/data/walls.js`)
 
@@ -120,6 +135,7 @@ npm run dev
 | 삼각형 수 (전체 보기) | 234 | 3,000 이하 |
 | 렌더 1회 시간 (섹션 보기 드래그) | 평균 0.4ms, CPU 4배 감속 시 1.5ms | 16.7ms (60fps) 안 |
 | 3D 묶음 크기 | gzip 약 160KB (three.js 포함, 누를 때만 받음) | 250KB 이하 |
+| 홀드 30개 유저 문제 3D 표시 (US-015, 1440×900 드래그 3초) | 역할 글자 30개를 띄워도 프레임 시간이 같음 (중간값 66.6ms vs 홀드 없음 66.7ms). 소프트웨어 렌더링이라 절대 fps(약 15)는 실제 기기와 다름 | 데스크톱 60fps, 중급 모바일 30fps — **실제 기기에서 확인 필요** |
 
 ## 파일 구조
 
@@ -128,15 +144,15 @@ index.html
 src/
   main.tsx, legacyBoot.ts   앱 시작, 예전 주소 옮기기
   app/                      React 화면 (App.tsx 경로, AppShell 아래 탭, pages/, components/, styles.css)
-  api/                      백엔드: types.ts(공통 모양), mock.ts·mockVideos.ts(시연 모드), supabase.ts, uploader.ts(조각 올리기·이어 올리기), fromSnapshot.ts
+  api/                      백엔드: types.ts(공통 모양), mock.ts·mockVideos.ts·mockUserProblems.ts(시연 모드), supabase.ts, uploader.ts(조각 올리기·이어 올리기), fromSnapshot.ts
   media/video.ts            브라우저 영상 줄이기·썸네일 (지연 로딩, mediabunny)
-  domain/                   three.js 없는 순수 계산 (난이도, 벽 면·각도, 2D 정면도, 문제 검사, 가상 세트, 계정 규칙, 영상 규칙, 인스타그램 주소)
+  domain/                   three.js 없는 순수 계산 (난이도, 벽 면·각도, 2D 정면도, 문제 검사·유저 문제 규칙(userProblem.ts)·홀드 고르기(pick.ts), 가상 세트, 계정 규칙, 영상 규칙, 인스타그램 주소)
   world/                    3D 월드 (지연 로딩): createWorld.ts(API), holdMeshes.ts, views.js, scene/*
   data/walls.js             벽 데이터 (정점·면·색·바닥·지붕·카메라) ← 치수는 여기만 고침
 scripts/                    import-procedural.ts, seed.ts
 supabase/
   migrations/               테이블·RLS·정리 함수
-  functions/                서버 함수 (check-id, signup-by-id, login-by-id, account, videos, instagram-check, _shared)
+  functions/                서버 함수 (check-id, signup-by-id, login-by-id, account, videos, instagram-check, user-problems, _shared)
   seed/                     개발용 가상 세트 스냅샷
   tests/                    RLS·공유 규칙 테스트
 e2e/                        Playwright (fixtures/: 시험용 영상 파일)

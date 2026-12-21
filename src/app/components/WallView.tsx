@@ -1,10 +1,10 @@
 // 벽 그림 영역: 세팅 사진(있으면 기본) ↔ 정면도 전환 + "3D로 보기"
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { SetRow } from '../../api/types.ts';
 import type { HoldRole } from '../../domain/holds.ts';
 import type { GymView } from '../gymView.ts';
 import { SetPhoto } from './SetPhoto.tsx';
-import { WallElevation } from './WallElevation.tsx';
+import { WallElevation, type DimLevel } from './WallElevation.tsx';
 import { View3DButton } from './View3DButton.tsx';
 
 export function WallView({
@@ -16,6 +16,8 @@ export function WallView({
   onHoldClick,
   problemSlug,
   fitTo,
+  dim,
+  view3d,
 }: {
   view: GymView;
   set: SetRow;
@@ -25,6 +27,9 @@ export function WallView({
   onHoldClick?: (holdId: string) => void;
   problemSlug?: string;
   fitTo?: 'all' | 'emphasis';
+  dim?: DimLevel;
+  /** "3D로 보기" 자리를 바꿈 (만들기 화면은 "3D로 고르기") */
+  view3d?: ReactNode;
 }) {
   const [mode, setMode] = useState<'photo' | 'elevation'>(set.photo ? 'photo' : 'elevation');
   const section = view.sectionById.get(set.sectionId)!;
@@ -32,7 +37,14 @@ export function WallView({
   return (
     <div className="wall-view">
       {mode === 'photo' && set.photo ? (
-        <SetPhoto photo={set.photo} holds={holds} emphasis={emphasis} onHoldClick={onHoldClick} label={`${section.label} 세팅 사진`} />
+        <SetPhoto
+          photo={set.photo}
+          holds={holds}
+          emphasis={emphasis}
+          onHoldClick={onHoldClick}
+          dim={dim}
+          label={`${section.label} 세팅 사진`}
+        />
       ) : (
         <WallElevation
           elevation={view.elevation(set.sectionId)}
@@ -42,6 +54,7 @@ export function WallView({
           selected={selected}
           onHoldClick={onHoldClick}
           fitTo={fitTo}
+          dim={dim}
           label={`${section.label} 정면도`}
         />
       )}
@@ -58,7 +71,7 @@ export function WallView({
         ) : (
           <span className="muted small">정면도 · 세팅 사진은 사진 등록 뒤에 보여요</span>
         )}
-        <View3DButton problem={problemSlug} section={problemSlug ? undefined : set.sectionId} small />
+        {view3d ?? <View3DButton problem={problemSlug} section={problemSlug ? undefined : set.sectionId} small />}
       </div>
     </div>
   );

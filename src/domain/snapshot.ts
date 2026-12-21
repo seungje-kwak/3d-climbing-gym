@@ -8,18 +8,8 @@ import type { AngleClass } from './geometry.ts';
 export type SetSource = 'photo' | 'planner' | 'procedural';
 export type FootRule = 'selected' | 'free';
 
-export const STYLE_TAGS = [
-  '크림피',
-  '슬로피',
-  '핀치',
-  '파워',
-  '다이나믹',
-  '코디네이션',
-  '밸런스·테크니컬',
-  '발 기술',
-  '지구력',
-] as const;
-export type StyleTag = (typeof STYLE_TAGS)[number];
+import type { StyleTag } from './userProblem.ts';
+export { STYLE_TAGS, type StyleTag } from './userProblem.ts';
 
 export interface HoldSnap {
   /** 섹션 안에서 유일 ('H12') */

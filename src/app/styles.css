@@ -464,6 +464,13 @@ section {
 .elevation .hold.faded {
   opacity: 0.2;
 }
+/* 유저 문제는 공식 문제보다 더 어둡게 (US-015), 고르는 중에는 덜 흐리게 (눌러서 고를 수 있게, US-013) */
+.elevation.dim-user .hold.faded {
+  opacity: 0.1;
+}
+.elevation.dim-pick .hold.faded {
+  opacity: 0.45;
+}
 .elevation .hold .ring {
   fill: none;
 }
@@ -996,6 +1003,51 @@ section {
 .world .sheet {
   color: var(--ink);
 }
+/* 3D 홀드 고르기 (pick 모드, US-013) */
+.pick-card {
+  padding: 6px 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.pick-card .small {
+  color: #ffd08a;
+}
+.pick-card .pick-ok {
+  color: #7ee29a;
+  font-weight: 700;
+}
+.pick-panel {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 560px);
+  background: rgba(30, 30, 32, 0.92);
+  border: 1px solid #4a4a4e;
+  border-radius: 12px;
+  padding: 8px;
+}
+.pick-panel .palette button {
+  background: #2a2a2d;
+  border-color: #4a4a4e;
+  color: #f2f2f2;
+}
+.pick-panel .palette button[aria-checked='true'] {
+  border-color: #f2f2f2;
+  box-shadow: inset 0 0 0 2px #f2f2f2;
+}
+.pick-panel .palette-letter {
+  box-shadow: 0 0 0 1.5px #d9d9dc;
+}
+.pick-panel .palette-count {
+  color: #c9c9cd;
+}
+.pick-panel .btn-ghost {
+  color: #f2f2f2;
+  border-color: #5a5a5e;
+}
+.pick-panel .hold-total {
+  color: #c9c9cd;
+}
 
 /* ── 영상 (US-009~012) */
 .record-section {
@@ -1473,7 +1525,196 @@ fieldset.meta-fields {
 }
 
 /* ── 넓은 화면 */
+/* ── 유저 문제 만들기 (US-013·014) */
+.section-make {
+  justify-content: flex-end;
+  margin: 8px 0 4px;
+}
+.editor-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.editor-grid {
+  display: grid;
+  gap: 18px;
+}
+.editor-wall {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.editor-wall .elevation svg,
+.editor-wall .set-photo svg {
+  max-height: 52vh;
+}
+.chip[aria-checked='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font-weight: 700;
+}
+.palette {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.palette button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 7px;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+}
+.palette button[aria-checked='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-weight: 700;
+}
+.palette-label {
+  font-size: 0.85rem;
+}
+.palette-letter {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.palette-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.editor-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.hold-total {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.rule-box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 10px 14px;
+  font-size: 0.9rem;
+}
+.rule-box p {
+  margin: 0;
+  color: var(--muted);
+}
+.rule-box ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--warn);
+}
+.rule-box.ok {
+  border-color: #b9dcc4;
+  background: #eef8f1;
+}
+.rule-box.ok p {
+  color: var(--ok);
+  font-weight: 600;
+}
+.editor-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.editor-form legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+.editor-form fieldset:disabled {
+  opacity: 0.55;
+}
+.grade-pick,
+.tag-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.editor-form .counter.error {
+  color: var(--danger);
+  font-weight: 700;
+}
+.editor-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.editor-actions .btn-block {
+  grid-column: 1 / -1;
+}
+.callout ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.callout.ok-callout {
+  background: #eef8f1;
+  border-color: #b9dcc4;
+}
+.share-link {
+  display: flex;
+  gap: 6px;
+}
+.share-link input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  background: var(--bg);
+}
+.my-problems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.my-problem {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.my-problem-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
 @media (min-width: 720px) {
+  .palette button {
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .palette-label {
+    font-size: 0.9rem;
+  }
   .section-grid,
   .newset-list {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -1486,6 +1727,9 @@ fieldset.meta-fields {
   }
   .record-actions {
     grid-template-columns: 1fr 1fr;
+  }
+  .record-actions .action-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .video-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1530,6 +1774,19 @@ fieldset.meta-fields {
   .problem-wall .elevation svg,
   .problem-wall .set-photo svg {
     max-height: 70vh;
+  }
+  .editor-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .editor-wall {
+    position: sticky;
+    top: 16px;
+  }
+  .editor-wall .elevation svg,
+  .editor-wall .set-photo svg {
+    max-height: 62vh;
   }
   .toast {
     bottom: 24px;

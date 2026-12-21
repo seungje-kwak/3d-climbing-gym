@@ -60,13 +60,17 @@ function letterTexture(letter: string, bg: string) {
 
 const ROLE_BG: Record<HoldRole, string> = { start: '#1f7a3d', hand: '#2b2b2e', foot: '#5b5b60', top: '#b3261e' };
 
+/** 강조할 때 나머지 홀드를 얼마나 어둡게: 공식 문제 / 유저 문제(더 어둡게, US-015) / 고르는 중(덜 어둡게, US-013) */
+export type EmphasisDim = 'official' | 'user' | 'pick';
+const DIM_AMOUNT: Record<EmphasisDim, number> = { official: 0.9, user: 0.96, pick: 0.62 };
+
 export interface HoldLayer {
   group: THREE.Group;
   pickables: THREE.InstancedMesh[];
   /** 레이캐스트 결과 → 홀드 id */
   holdIdAt(mesh: THREE.Object3D, instanceId: number): string | null;
-  /** 문제 강조: roles에 있는 홀드만 원래 색 + 역할 표시, 나머지 흐리게. null이면 모두 원래대로 */
-  setEmphasis(roles: Map<string, HoldRole> | null): void;
+  /** 문제 강조: roles에 있는 홀드만 원래 색 + 역할 표시, 나머지 흐리게. null(또는 빈 지도)이면 모두 원래대로 */
+  setEmphasis(roles: Map<string, HoldRole> | null, dim?: EmphasisDim): void;
   /** 깜빡임 링 (US-002 홀드 강조) */
   setRings(holdIds: string[], color?: string): void;
   /** 링 깜빡임 단계 (0~1) */
@@ -142,10 +146,11 @@ export function buildHoldLayer(holds: HoldRow[], facetsById: Map<string, Facet>,
     holdIdAt(mesh, instanceId) {
       return idsByMesh.get(mesh)?.[instanceId] ?? null;
     },
-    setEmphasis(roles) {
+    setEmphasis(roles, dim = 'official') {
+      const dimmed = !!roles && roles.size > 0;
       for (const [id, { mesh, index }] of slot) {
         const c = baseColor.get(id)!.clone();
-        if (roles && !roles.has(id)) c.lerp(DIM, 0.9);
+        if (dimmed && !roles.has(id)) c.lerp(DIM, DIM_AMOUNT[dim]);
         mesh.setColorAt(index, c);
       }
       for (const mesh of Object.values(meshes)) if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

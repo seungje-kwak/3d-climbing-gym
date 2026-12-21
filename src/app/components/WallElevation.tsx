@@ -1,12 +1,12 @@
 // 2D 정면도 (PRD US-002): 섹션 하나를 정면에서 펼친 그림. three.js 없이 SVG로 그림
 //  - 섹션 윤곽: 연한 회색 선, 꺾이는 선: 점선, 면마다 각도 글자 ("30°")
-//  - 홀드: 벽 위 위치에 종류별 모양 + 실제 색. 문제 강조 때 나머지는 20% 불투명도, 역할 글자(S/H/F/T)
+//  - 홀드: 벽 위 위치에 종류별 모양 + 실제 색. 문제 강조 때 나머지는 흐리게 (공식 20%, 유저 문제 10%, 고르는 중 45%), 역할 글자(S/H/F/T)
 //  - 깜빡임 강조, 막힌 지점 주황 테두리
 //  - 홀드 터치 영역은 화면에서 최소 32px
 import { useEffect, useMemo, useState } from 'react';
 import type { HoldRow } from '../../api/types.ts';
 import { elevationViewport, holdTo2d, type Elevation } from '../../domain/elevation.ts';
-import { HOLD_TYPES, ROLE_LETTER, ROLE_LABEL, type HoldRole } from '../../domain/holds.ts';
+import { HOLD_TYPES, ROLE_COLOR, ROLE_LETTER, ROLE_LABEL, type HoldRole } from '../../domain/holds.ts';
 import { usePanZoom, type Box } from './usePanZoom.ts';
 
 const FACET_FILL: Record<string, string> = {
@@ -15,8 +15,10 @@ const FACET_FILL: Record<string, string> = {
   panelDark: '#bcbdc3',
   panelLight: '#d6d7db',
 };
-const ROLE_FILL: Record<HoldRole, string> = { start: '#1f7a3d', hand: '#2b2b2e', foot: '#6b6b70', top: '#b3261e' };
 const PAD = 20;
+
+/** 강조할 때 나머지 홀드를 얼마나 흐리게: 공식 문제 / 유저 문제(더 어둡게, US-015) / 홀드 고르는 중(흐려도 누를 수 있게, US-013) */
+export type DimLevel = 'official' | 'user' | 'pick';
 
 export interface WallElevationProps {
   elevation: Elevation;
@@ -34,6 +36,7 @@ export interface WallElevationProps {
   compact?: boolean;
   /** 처음 화면에 담을 영역: 'emphasis'면 강조한 홀드 둘레 */
   fitTo?: 'all' | 'emphasis';
+  dim?: DimLevel;
   label: string;
 }
 
@@ -80,6 +83,7 @@ export function WallElevation({
   onHoldClick,
   compact,
   fitTo = 'all',
+  dim = 'official',
   label,
 }: WallElevationProps) {
   const vp = useMemo(() => elevationViewport(elevation, PAD), [elevation]);
@@ -123,7 +127,7 @@ export function WallElevation({
   const ordered = dimmed ? [...placed].sort((a, b) => Number(emphasis!.has(a.h.id)) - Number(emphasis!.has(b.h.id))) : placed;
 
   return (
-    <div className={`elevation${compact ? ' compact' : ''}${pz.zoomed ? ' zoomed' : ''}`}>
+    <div className={`elevation${compact ? ' compact' : ''}${pz.zoomed ? ' zoomed' : ''}${dim !== 'official' ? ` dim-${dim}` : ''}`}>
       <svg
         ref={pz.svgRef}
         viewBox={compact ? `0 0 ${vp.width} ${vp.height}` : pz.viewBox}
@@ -186,7 +190,7 @@ export function WallElevation({
                 {...(interactive
                   ? {
                       role: 'button',
-                      tabIndex: faded ? -1 : 0,
+                      tabIndex: faded && dim !== 'pick' ? -1 : 0,
                       'aria-label': name,
                       onClick: () => !pz.wasDrag() && onHoldClick!(h.id),
                       onKeyDown: (e: React.KeyboardEvent) => {
@@ -216,7 +220,7 @@ export function WallElevation({
                 )}
                 {role && !compact && (
                   <g transform={`translate(${x + r * 0.75 + 7 * textScale} ${y - r * 0.75 - 7 * textScale}) scale(${textScale})`}>
-                    <circle r={13} fill={ROLE_FILL[role]} stroke="#fff" strokeWidth={2.5} />
+                    <circle r={13} fill={ROLE_COLOR[role]} stroke="#fff" strokeWidth={2.5} />
                     <text y={5.5} textAnchor="middle" className="role-letter">
                       {ROLE_LETTER[role]}
                     </text>
