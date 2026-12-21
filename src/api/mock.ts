@@ -12,6 +12,7 @@ import { createMockVideoApi, mockVideoCounts, type MockVideo } from './mockVideo
 import { createMockUserProblemApi, toProblemRow, type MockUserProblem } from './mockUserProblems.ts';
 import { applyOverlay, createMockAdminApi, type MockChange, type MockReport, type ProblemOverlay } from './mockAdmin.ts';
 import { blobStore } from './blobStore.ts';
+import { applyPhotoSets, createMockPhotoSetApi, type MockPhotoSet } from './mockPhotoSets.ts';
 import type { Api, AuthResult, GymData, LoginNotice, ProblemRow, Session, SignupInput } from './types.ts';
 
 const DB_KEY = 'fb-mock-db-v1';
@@ -49,6 +50,8 @@ interface MockDb {
   overlays?: Record<string, ProblemOverlay>;
   /** 공식 문제 변경 이력 (US-017) */
   problemChanges?: MockChange[];
+  /** 사진 세팅 등록으로 공개한 세트 (US-019~023) */
+  photoSets?: MockPhotoSet[];
 }
 
 interface StoredSession {
@@ -220,12 +223,13 @@ export function createMockApi(): Api {
     return toSession(acc, method);
   }
 
+  /** 시연 데이터 (절차 생성 + 데모 유저 문제) 위에 사진 등록으로 공개한 세트를 씌운 것 (덮어쓰기 전) */
   async function gymData(): Promise<GymData> {
     if (!gymCache) {
       const data = rebaseDates(snapshotToGymData(generateProceduralSnapshot(wallModel())));
       gymCache = { ...data, problems: [...data.problems, ...demoUserProblems(data)] };
     }
-    return gymCache;
+    return applyPhotoSets(gymCache, loadDb().photoSets ?? [], (key) => blobStore.url(key));
   }
 
   /** 화면에 쓰는 이름 (서버의 profile_names 뷰처럼): 숨김된 프로필은 본인 말고는 "숨김된 사용자" */
@@ -298,11 +302,23 @@ export function createMockApi(): Api {
     blobUrl: (key) => blobStore.url(key),
   });
 
+  const photoSetApi = createMockPhotoSetApi({
+    load: loadDb,
+    save: (db) => saveDb(db as MockDb),
+    me: () => {
+      const cur = currentAccount();
+      return cur ? { userId: cur.acc.userId, roles: cur.acc.roles, method: cur.stored.method } : null;
+    },
+    baseGym: gymData,
+    blob: blobStore,
+  });
+
   const api: Api = {
     mode: 'mock',
     ...videoApi,
     ...userProblemApi,
     ...adminApi,
+    ...photoSetApi,
 
     async getGymData() {
       const data = await gymData();

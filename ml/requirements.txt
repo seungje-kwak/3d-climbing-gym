@@ -1,0 +1,7 @@
+# 홀드 인식 모델 학습·내보내기 (Python 3.10+). python -m venv .venv && .venv/bin/pip install -r requirements.txt
+# Ultralytics는 AGPL-3.0: 이 모델을 앱에서 쓰면 저장소 LICENSE(AGPL-3.0)와 앱 정보 화면의 소스 링크가 필요 (PRD 9.1절 17번)
+ultralytics>=8.3,<9
+onnx>=1.17
+onnxslim>=0.1
+roboflow>=1.1
+pyyaml>=6

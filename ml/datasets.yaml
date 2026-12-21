@@ -1,0 +1,51 @@
+# 학습에 쓸 데이터셋 (id는 폴더·파일 이름에 씀, 영문). ml/DATASETS.md에서 라이선스·라벨 모양을 확인한 것만 enabled: true
+#  - source: roboflow → scripts/download_datasets.py가 받음 (ROBOFLOW_API_KEY 필요). workspace/project는 Universe 주소에서
+#  - source: local → 직접 라벨링한 폴더 (YOLO 분할 형식: images/ + labels/)
+#  - classes: 데이터셋 클래스 이름 → 우리 클래스(hold·volume). 적지 않은 클래스는 버림
+#  - credit: 앱 정보 화면에 그대로 나옴 (CC BY 4.0은 출처 표시가 조건)
+datasets:
+  - id: climbingcollective
+    name: ClimbingCollective
+    source: roboflow
+    workspace: wynclimbing
+    project: climbingcollective
+    version: 1 # 확인 필요
+    url: https://universe.roboflow.com/wynclimbing/climbingcollective
+    license: CC BY 4.0 # 확인 필요
+    credit: 'ClimbingCollective, wynclimbing (Roboflow Universe), CC BY 4.0'
+    classes: { hold: hold, volume: volume } # 확인 필요: 실제 클래스 이름
+    enabled: false
+
+  - id: panclimb
+    name: Climbing Segmentation (PanClimb)
+    source: roboflow
+    workspace: panclimb
+    project: climbing-segmentation-lruqt
+    version: 1 # 확인 필요
+    url: https://universe.roboflow.com/panclimb/climbing-segmentation-lruqt
+    license: CC BY 4.0 # 확인 필요
+    credit: 'Climbing Segmentation, PanClimb (Roboflow Universe), CC BY 4.0'
+    classes: { hold: hold } # 확인 필요
+    enabled: false
+
+  - id: spraywall
+    name: climbing (spraywall-id)
+    source: roboflow
+    workspace: spraywall-id
+    project: climbing-rv6vd
+    version: 1 # 확인 필요
+    url: https://universe.roboflow.com/spraywall-id/climbing-rv6vd
+    license: CC BY 4.0 # 확인 필요
+    credit: 'climbing, spraywall-id (Roboflow Universe), CC BY 4.0'
+    classes: { hold: hold, volume: volume } # 확인 필요
+    enabled: false
+
+  # 직접 라벨링한 아라점 사진 (30장 이상). 학습·검증에만 쓰고, 평가용 ara-test와 섞지 않음
+  - id: ara
+    name: 픽스볼더 아라점 (직접 라벨링)
+    source: local
+    path: data/ara-train
+    license: 자체
+    credit: null
+    classes: { hold: hold, volume: volume }
+    enabled: true

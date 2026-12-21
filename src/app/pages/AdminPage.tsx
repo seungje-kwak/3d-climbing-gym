@@ -21,9 +21,9 @@ const TOOLS: { to: string; title: string; desc: string; roles: GymRole[]; ready:
   {
     to: '/admin/sets/new',
     title: '사진 세팅 등록',
-    desc: '세팅 사진 → 벽 맞추기 → 홀드 찾기 → 문제 묶기 → 공개 (US-019~023)',
+    desc: '세팅 사진 → 벽 맞추기 → 홀드 찾기 → 확인 → 문제 묶기 → 공개, 24시간 안 되돌리기',
     roles: ['setter', 'admin'],
-    ready: false,
+    ready: true,
   },
   { to: '', title: '아이디 찾기·비밀번호 풀기', desc: '암장에서 본인을 확인한 뒤 (US-005)', roles: ['admin'], ready: false },
 ];

@@ -32,6 +32,8 @@ const AdminReportsPage = lazy(() => import('./pages/AdminReportsPage.tsx'));
 const AdminMembersPage = lazy(() => import('./pages/AdminMembersPage.tsx'));
 const AdminProblemsPage = lazy(() => import('./pages/AdminProblemsPage.tsx'));
 const AdminProblemEditPage = lazy(() => import('./pages/AdminProblemsPage.tsx').then((m) => ({ default: m.AdminProblemEditPage })));
+// 사진 세팅 등록 (US-019~023): 벽 맞추기·홀드 찾기 계산이 커서 따로. 3D 비교는 그 안에서 또 따로
+const AdminSetNewPage = lazy(() => import('./pages/AdminSetNewPage.tsx'));
 const later = (node: ReactNode) => <Suspense fallback={<Loading />}>{node}</Suspense>;
 const editor = (
   <Suspense fallback={<Loading />}>
@@ -70,6 +72,7 @@ const routes: RouteObject[] = [
       { path: '/admin/members', element: later(<AdminMembersPage />) },
       { path: '/admin/problems', element: later(<AdminProblemsPage />) },
       { path: '/admin/problems/:slug', element: later(<AdminProblemEditPage />) },
+      { path: '/admin/sets/new', element: later(<AdminSetNewPage />) },
       { path: '/admin/*', element: <AdminPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '*', element: <NotFoundPage /> },

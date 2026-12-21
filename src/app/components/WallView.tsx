@@ -31,14 +31,19 @@ export function WallView({
   /** "3D로 보기" 자리를 바꿈 (만들기 화면은 "3D로 고르기") */
   view3d?: ReactNode;
 }) {
-  const [mode, setMode] = useState<'photo' | 'elevation'>(set.photo ? 'photo' : 'elevation');
+  // 세트 사진이 여러 장이면 (사진 세팅 등록, 1~3장) 사진마다 고를 수 있게
+  const photos = set.photos?.length ? set.photos : set.photo ? [set.photo] : [];
+  const [mode, setMode] = useState<number | 'elevation'>(photos.length ? 0 : 'elevation');
+  const shown = typeof mode === 'number' ? photos[mode] : undefined;
   const section = view.sectionById.get(set.sectionId)!;
   const holds = view.holdsBySet.get(set.id) ?? [];
   return (
     <div className="wall-view">
-      {mode === 'photo' && set.photo ? (
+      {shown && typeof mode === 'number' ? (
         <SetPhoto
-          photo={set.photo}
+          key={mode}
+          photo={shown}
+          photoIndex={mode}
           holds={holds}
           emphasis={emphasis}
           onHoldClick={onHoldClick}
@@ -59,11 +64,13 @@ export function WallView({
         />
       )}
       <div className="wall-view-bar">
-        {set.photo ? (
+        {photos.length ? (
           <div className="segmented" role="group" aria-label="벽 그림 고르기">
-            <button type="button" aria-pressed={mode === 'photo'} onClick={() => setMode('photo')}>
-              세팅 사진
-            </button>
+            {photos.map((_, i) => (
+              <button key={i} type="button" aria-pressed={mode === i} onClick={() => setMode(i)}>
+                {photos.length > 1 ? `사진 ${i + 1}` : '세팅 사진'}
+              </button>
+            ))}
             <button type="button" aria-pressed={mode === 'elevation'} onClick={() => setMode('elevation')}>
               정면도
             </button>

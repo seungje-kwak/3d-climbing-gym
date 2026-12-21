@@ -10,6 +10,7 @@ import type { VideoResult, VideoVisibility } from '../domain/video.ts';
 import type { InstagramKind } from '../domain/instagram.ts';
 import type { ReportReason, ReportTarget } from '../domain/report.ts';
 import type { OfficialProblemInfo, ProblemChanges } from '../domain/officialProblem.ts';
+import type { PublishPayload } from '../domain/photoSet.ts';
 
 export interface SetRow {
   id: string;
@@ -21,8 +22,10 @@ export interface SetRow {
   removedAt: string | null;
   plannedRemovalAt: string | null;
   positionErrorCm: number;
-  /** 세팅 사진 (사진 세팅 등록, US-019). 없으면 정면도가 기본 */
+  /** 세팅 사진 (사진 세팅 등록, US-019). 없으면 정면도가 기본. photos[0]과 같음 */
   photo: SetPhotoRow | null;
+  /** 세트 사진 전부 (1~3장, 순서대로) */
+  photos?: SetPhotoRow[];
 }
 
 export interface SetPhotoRow {
@@ -37,6 +40,10 @@ export interface HoldRow extends HoldSnap {
   sectionId: string;
   /** 세팅 사진 위 윤곽 (px, 사진 좌표). 사진 등록 세트만 */
   photoPolygon?: [number, number][];
+  /** 윤곽을 그린 사진 (SetRow.photos 순서, 없으면 0) */
+  photoIndex?: number;
+  /** 다른 사진에도 찍혔으면 그 사진 위 윤곽 */
+  otherOutlines?: { photoIndex: number; polygon: [number, number][] }[];
 }
 
 export interface ProblemHold {
@@ -318,6 +325,39 @@ export interface ProblemChange {
   changes: ProblemChanges;
 }
 
+// ───────────── 사진 세팅 등록 (US-019~023) ─────────────
+
+export type PhotoSetFailure = AdminFailure | 'stale' | 'too_big' | 'too_late' | 'superseded' | 'has_videos' | 'has_user_problems';
+export type PhotoSetResultOf<T> = { ok: true; value: T } | { ok: false; reason: PhotoSetFailure; message: string; errors: string[] };
+
+/** 공개 전에 보여 줄 지금 세트 정보: 보관될 공식·유저 문제 수, 새 세트 번호 */
+export interface PhotoSetSummaryInfo {
+  setNo: number;
+  archivedOfficial: number;
+  archivedUser: number;
+}
+
+export interface PublishedSet {
+  publishId: string;
+  setId: string;
+  setNo: number;
+  problems: { id: string; slug: string }[];
+  archivedOfficial: number;
+  archivedUser: number;
+}
+
+export interface SetPublishItem {
+  id: string;
+  sectionKey: string;
+  sectionName: string;
+  setNo: number;
+  summary: { newProblems?: number; newHolds?: number; photos?: number; archivedOfficial?: number; archivedUser?: number };
+  publishedAt: string;
+  undoneAt: string | null;
+  /** 되돌릴 수 없으면 그 까닭 (null이면 되돌릴 수 있음) */
+  undoBlocked: string | null;
+}
+
 export interface Api {
   mode: 'mock' | 'supabase';
   getGymData(gymSlug: string): Promise<GymData>;
@@ -392,6 +432,22 @@ export interface Api {
   listProblemChanges(problemId: string): Promise<ProblemChange[]>;
   /** 세터·관리자: 문제에 달린 영상 수 (남의 나만 보기·숨김 포함). 홀드 바꿀 때 경고용 */
   problemVideoTotal(problemId: string): Promise<number>;
+
+  // 사진 세팅 등록 (세터·관리자 + 비밀번호 세션)
+  /** 줄인 사진(WebP) 한 장을 비공개 저장소에 올리고 파일 키를 받음 */
+  uploadSetPhoto(
+    blob: Blob,
+    size: { width: number; height: number },
+    onProgress?: (ratio: number) => void,
+  ): Promise<PhotoSetResultOf<{ fileKey: string }>>;
+  /** 공개 요약용: 지금 세트에서 보관될 문제 수, 새 세트 번호 */
+  photoSetSummary(sectionKey: string): Promise<PhotoSetResultOf<PhotoSetSummaryInfo>>;
+  /** 한 번에 공개: 지난 세트 보관 → 새 세트·홀드·공식 문제 → 지난 문제 보관 */
+  publishPhotoSet(payload: PublishPayload): Promise<PhotoSetResultOf<PublishedSet>>;
+  /** 공개 뒤 24시간 안, 새 세트에 영상·유저 문제가 없으면 되돌림 */
+  undoPhotoSet(publishId: string): Promise<PhotoSetResultOf<{ undone: true }>>;
+  /** 최근 공개 기록 (최근 것 먼저) */
+  listSetPublishes(): Promise<PhotoSetResultOf<SetPublishItem[]>>;
 
   /** 관리자 알림 (저장 사용량 80% 등). 관리자 + 비밀번호 세션만 */
   getAdminAlerts(): Promise<AdminAlert[]>;

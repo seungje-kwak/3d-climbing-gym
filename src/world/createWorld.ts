@@ -38,7 +38,19 @@ export interface WorldApi {
   /** 전체 보기 라벨 위치 (CSS px) */
   labelRects(): { id: string; left: number; top: number; width: number; height: number }[];
   onViewChange(fn: () => void): () => void;
+  /** 세팅 사진을 찍은 자리에서 보기 (사진 세팅 등록 "사진과 3D 비교", US-023). null이면 원래 보기로 */
+  viewFromPhoto(cam: PhotoView | null): void;
   dispose(): void;
+}
+
+/** 사진 카메라 (domain/photoAlign PhotoCamera와 같은 모양) + 사진 크기 */
+export interface PhotoView {
+  pos: [number, number, number];
+  /** 월드 → 카메라 회전 (3×3, 행 우선). 카메라는 −z를 보고 y가 위 */
+  rot: number[];
+  f: number;
+  width: number;
+  height: number;
 }
 
 export interface WorldOptions {
@@ -176,6 +188,28 @@ export function createWorld({ container, holds, problems, getInsets }: WorldOpti
     onChange: requestRender,
   });
 
+  // 사진 자리에서 보기: 회전 행렬의 행이 카메라 x·y·z축. 화면 비율이 사진과 달라도 사진 테두리가 다 들어오게 화각을 맞춤
+  let photoView: PhotoView | null = null;
+  function applyPhotoView() {
+    if (!photoView) return;
+    const { pos, rot: r, f, width, height } = photoView;
+    views.controls.enabled = false;
+    camera.position.set(pos[0], pos[1], pos[2]);
+    const basis = new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(r[0], r[1], r[2]),
+      new THREE.Vector3(r[3], r[4], r[5]),
+      new THREE.Vector3(r[6], r[7], r[8]),
+    );
+    camera.quaternion.setFromRotationMatrix(basis);
+    const aspect = size.w / size.h;
+    const tanV = height / 2 / f;
+    const tanH = width / 2 / f;
+    camera.aspect = aspect;
+    camera.fov = (2 * Math.atan(Math.max(tanV, tanH / aspect)) * 180) / Math.PI;
+    camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
+
   let size = { w: 1, h: 1 };
   function resize() {
     const w = container.clientWidth || 1;
@@ -184,6 +218,7 @@ export function createWorld({ container, holds, problems, getInsets }: WorldOpti
     size = { w, h };
     renderer.setSize(w, h);
     views.resize(w, h);
+    applyPhotoView();
     for (const fn of viewListeners) fn();
     requestRender();
   }
@@ -231,6 +266,7 @@ export function createWorld({ container, holds, problems, getInsets }: WorldOpti
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointerup', onUp);
   const onDbl = () => {
+    if (photoView) return;
     views.reset();
     requestRender();
   };
@@ -304,6 +340,12 @@ export function createWorld({ container, holds, problems, getInsets }: WorldOpti
     onViewChange(fn) {
       viewListeners.add(fn);
       return () => viewListeners.delete(fn);
+    },
+    viewFromPhoto(cam) {
+      photoView = cam;
+      if (cam) applyPhotoView();
+      else setView(views.current as string);
+      requestRender();
     },
     dispose() {
       disposed = true;

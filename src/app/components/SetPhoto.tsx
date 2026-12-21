@@ -14,8 +14,11 @@ export function SetPhoto({
   onHoldClick,
   dim = 'official',
   label,
+  photoIndex = 0,
 }: {
   photo: SetPhotoRow;
+  /** 세트 사진 중 몇 번째인지: 이 사진 위에 그린 윤곽만 보여 줌 */
+  photoIndex?: number;
   holds: HoldRow[];
   emphasis?: Map<string, HoldRole> | null;
   onHoldClick?: (holdId: string) => void;
@@ -23,9 +26,13 @@ export function SetPhoto({
   label: string;
 }) {
   const pz = usePanZoom(photo.width, photo.height, null);
-  const withShape = holds.filter((h) => h.photoPolygon?.length);
-  const on = withShape.filter((h) => emphasis?.has(h.id));
-  const pts = (h: HoldRow) => h.photoPolygon!.map((p) => p.join(',')).join(' ');
+  // 이 사진 위 윤곽: 홀드를 그린 사진이면 그 윤곽, 다른 사진에서 그렸어도 이 사진에 찍혔으면 그 윤곽
+  const withShape = holds.flatMap((h) => {
+    const poly = (h.photoIndex ?? 0) === photoIndex ? h.photoPolygon : h.otherOutlines?.find((o) => o.photoIndex === photoIndex)?.polygon;
+    return poly?.length ? [{ h, poly }] : [];
+  });
+  const on = withShape.filter(({ h }) => emphasis?.has(h.id));
+  const pts = (poly: [number, number][]) => poly.map((p) => p.join(',')).join(' ');
   return (
     <div className="set-photo">
       <svg ref={pz.svgRef} viewBox={pz.viewBox} role="img" aria-label={label} {...pz.handlers}>
@@ -34,18 +41,18 @@ export function SetPhoto({
           <>
             <mask id="photo-mask">
               <rect width={photo.width} height={photo.height} fill="#fff" />
-              {on.map((h) => (
-                <polygon key={h.id} points={pts(h)} fill="#000" />
+              {on.map(({ h, poly }) => (
+                <polygon key={h.id} points={pts(poly)} fill="#000" />
               ))}
             </mask>
             <rect width={photo.width} height={photo.height} fill="#000" opacity={MASK_OPACITY[dim]} mask="url(#photo-mask)" />
           </>
         )}
-        {withShape.map((h) => {
+        {withShape.map(({ h, poly }) => {
           const role = emphasis?.get(h.id);
           // 고르는 중에는 안 고른 홀드도 누를 수 있게 윤곽을 둠
           if (emphasis?.size && !role && dim !== 'pick') return null;
-          const [cx, cy] = h.photoPolygon!.reduce((s, p) => [s[0] + p[0], s[1] + p[1]], [0, 0]).map((v) => v / h.photoPolygon!.length);
+          const [cx, cy] = poly.reduce((s, p) => [s[0] + p[0], s[1] + p[1]], [0, 0]).map((v) => v / poly.length);
           return (
             <g
               key={h.id}
@@ -55,7 +62,7 @@ export function SetPhoto({
               aria-label={onHoldClick ? `${h.key} ${h.colorName}${role ? ` · ${ROLE_LETTER[role]}` : ''}` : undefined}
               onClick={() => onHoldClick && !pz.wasDrag() && onHoldClick(h.id)}
             >
-              <polygon points={pts(h)} />
+              <polygon points={pts(poly)} />
               {role && (
                 <text x={cx} y={cy} className="role-letter" textAnchor="middle">
                   {ROLE_LETTER[role]}

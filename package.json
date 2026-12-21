@@ -2,6 +2,7 @@
   "name": "3d-climbing-gym",
   "private": true,
   "version": "0.3.0",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,7 +15,10 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "import:procedural": "tsx scripts/import-procedural.ts",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "gen:wall-facets": "tsx scripts/gen-wall-facets.ts",
+    "ml:eval": "tsx scripts/ml-eval.ts",
+    "ml:export-corrections": "tsx scripts/ml-export-corrections.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

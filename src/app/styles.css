@@ -2055,3 +2055,281 @@ a.admin-tool:hover {
     top: 16px;
   }
 }
+
+/* ── 사진 세팅 등록 (US-019~023) */
+.set-new-narrow {
+  max-width: 760px;
+}
+.set-steps li button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+.shoot-guide {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.shoot-guide svg {
+  width: 100%;
+  height: auto;
+}
+.shoot-guide figcaption {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.set-photo-thumbs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.set-photo-thumb {
+  display: grid;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px;
+}
+.set-photo-thumb img,
+.set-photo-thumb .thumb-fallback {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #ddd;
+}
+label.btn.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.photo-canvas {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #111;
+}
+.photo-canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.photo-canvas.align svg {
+  touch-action: none;
+}
+.align-facet {
+  fill: rgba(232, 86, 42, 0.08);
+  stroke: #ffb000;
+  stroke-width: 2;
+}
+.align-facet.covered {
+  fill: rgba(31, 122, 61, 0.12);
+  stroke: #7dff9e;
+}
+.align-grid {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1;
+}
+.align-pin {
+  cursor: grab;
+  touch-action: none;
+}
+.align-pin circle {
+  fill: rgba(232, 86, 42, 0.25);
+  stroke: #e8562a;
+  stroke-width: 2;
+}
+.align-pin.pinned circle {
+  fill: rgba(232, 86, 42, 0.85);
+  stroke: #fff;
+}
+.align-pin.worst circle {
+  fill: rgba(179, 38, 30, 0.9);
+  stroke: #fff;
+}
+.align-pin circle.align-pin-hit {
+  fill: transparent;
+  stroke: none;
+}
+.align-pin line {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.align-status {
+  font-size: 0.92rem;
+}
+.align-status .ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+.review-hold polygon,
+.pick-hold polygon {
+  fill: transparent;
+  stroke: #fff;
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+.review-hold.volume polygon {
+  stroke: #6fd3ff;
+  stroke-width: 2.5;
+}
+.review-hold.check polygon {
+  stroke: #ffb000;
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+.review-hold.selected polygon,
+.review-elsewhere.selected {
+  stroke: #e8562a;
+  stroke-width: 4;
+  fill: rgba(232, 86, 42, 0.2);
+}
+.review-hold .hit,
+.pick-hold .hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.check-badge circle {
+  fill: #ffb000;
+}
+.check-badge text {
+  fill: #1b1c1e;
+  font-weight: 800;
+}
+.review-elsewhere,
+.pick-hold.elsewhere circle {
+  fill: rgba(255, 255, 255, 0.15);
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+  cursor: pointer;
+}
+.picking .pick-hold:not(.on) polygon {
+  stroke: rgba(255, 255, 255, 0.55);
+}
+.pick-hold.on polygon,
+.pick-hold.on circle {
+  fill: rgba(255, 255, 255, 0.2);
+  stroke-width: 3.5;
+  stroke-dasharray: none;
+}
+.pick-hold.role-start polygon,
+.pick-hold.role-start circle {
+  stroke: #4ade80;
+}
+.pick-hold.role-top polygon,
+.pick-hold.role-top circle {
+  stroke: #ff6b5e;
+}
+.pick-hold.role-foot polygon,
+.pick-hold.role-foot circle {
+  stroke: #c7c7cc;
+}
+.pick-hold .role-letter {
+  fill: #fff;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: #000;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.newset-summary {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.draft-problems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.draft-problem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.draft-problem-name {
+  flex: 1;
+  font-weight: 600;
+}
+.draft-3d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #141414;
+}
+.draft-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.draft-3d-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ddd;
+}
+.compare {
+  display: grid;
+  gap: 10px;
+}
+.compare figure {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.compare img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius);
+  background: #111;
+}
+.publish-summary {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.history-list > li.now {
+  border-color: var(--ok);
+}
+.callout.ok {
+  background: #e9f6ee;
+  border-color: #b9e0c6;
+}
+@media (min-width: 720px) {
+  .compare {
+    grid-template-columns: 1fr 1fr;
+  }
+}

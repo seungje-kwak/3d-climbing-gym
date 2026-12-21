@@ -14,6 +14,7 @@ import type { ReportTarget } from '../domain/report.ts';
 import type { ProblemChanges } from '../domain/officialProblem.ts';
 import type {
   AdminResultOf,
+  PhotoSetResultOf,
   Api,
   AuthFailure,
   AuthResult,
@@ -62,7 +63,7 @@ interface DbSet {
   planned_removal_at: string | null;
   position_error_cm: number;
   sections: { key: string };
-  set_photos: { file_key: string; width: number; height: number }[];
+  set_photos: { id: string; file_key: string; width: number; height: number; sort: number }[];
 }
 interface DbHold {
   id: string;
@@ -81,6 +82,8 @@ interface DbHold {
   color_name: string;
   on_volume_key: string | null;
   photo_polygon: [number, number][] | null;
+  photo_id: string | null;
+  photo_outlines: { photo: number; polygon: [number, number][] }[] | null;
 }
 interface DbProblem {
   id: string;
@@ -214,6 +217,17 @@ export function createSupabaseApi(): Api {
     if (error && 'context' in error && error.context instanceof Response) return (await error.context.json()) as T;
     if (error) throw error;
     return data as T;
+  }
+
+  /** photo-sets 서버 함수: 실패도 같은 모양 (errors가 비면 message 하나) */
+  async function photoSetCall<T>(body: Record<string, unknown>): Promise<PhotoSetResultOf<T>> {
+    try {
+      const r = await call<PhotoSetResultOf<T>>('photo-sets', body);
+      return r.ok ? r : { ...r, errors: r.errors?.length ? r.errors : [r.message] };
+    } catch (e) {
+      const message = e instanceof Error ? e.message : '잠시 뒤 다시 해 주세요';
+      return { ok: false, reason: 'server', message, errors: [message] };
+    }
   }
 
   type TokenResult = { ok: true; access_token: string; refresh_token: string } | { ok: false; reason: AuthFailure; message?: string };
@@ -352,14 +366,14 @@ export function createSupabaseApi(): Api {
         sb
           .from('sets')
           .select(
-            'id, set_no, source, status, set_at, removed_at, planned_removal_at, position_error_cm, sections(key), set_photos(file_key, width, height)',
+            'id, set_no, source, status, set_at, removed_at, planned_removal_at, position_error_cm, sections(key), set_photos(id, file_key, width, height, sort)',
           )
           .eq('gym_id', gym.id)
           .in('status', ['active', 'archived']),
         sb
           .from('holds')
           .select(
-            'id, set_id, key, kind, facet, pos_x, pos_y, pos_z, rot_deg, size_w_cm, size_h_cm, type, color_hex, color_name, on_volume_key, photo_polygon',
+            'id, set_id, key, kind, facet, pos_x, pos_y, pos_z, rot_deg, size_w_cm, size_h_cm, type, color_hex, color_name, on_volume_key, photo_polygon, photo_id, photo_outlines',
           )
           .eq('gym_id', gym.id),
         sb
@@ -371,20 +385,26 @@ export function createSupabaseApi(): Api {
           .eq('videos.visibility', 'public'),
       ]);
       for (const r of [sets, holds, problems]) if (r.error) throw r.error;
-      const setRows: SetRow[] = (sets.data as unknown as DbSet[]).map((s) => ({
-        id: s.id,
-        sectionId: s.sections.key,
-        setNo: s.set_no,
-        source: s.source,
-        status: s.status,
-        setAt: s.set_at,
-        removedAt: s.removed_at,
-        plannedRemovalAt: s.planned_removal_at,
-        positionErrorCm: s.position_error_cm,
-        photo: s.set_photos[0]
-          ? { url: `${filesBase}/${s.set_photos[0].file_key}`, width: s.set_photos[0].width, height: s.set_photos[0].height }
-          : null,
-      }));
+      // 사진 순서 (photo_id → 세트 안 번호): 홀드 윤곽이 어느 사진 위인지
+      const photoIndex = new Map<string, number>();
+      const setRows: SetRow[] = (sets.data as unknown as DbSet[]).map((s) => {
+        const ordered = [...s.set_photos].sort((a, b) => a.sort - b.sort);
+        ordered.forEach((ph, i) => photoIndex.set(ph.id, i));
+        const photos = ordered.map((ph) => ({ url: `${filesBase}/${ph.file_key}`, width: ph.width, height: ph.height }));
+        return {
+          id: s.id,
+          sectionId: s.sections.key,
+          setNo: s.set_no,
+          source: s.source,
+          status: s.status,
+          setAt: s.set_at,
+          removedAt: s.removed_at,
+          plannedRemovalAt: s.planned_removal_at,
+          positionErrorCm: s.position_error_cm,
+          photo: photos[0] ?? null,
+          photos,
+        };
+      });
       const sectionOfSet = new Map(setRows.map((s) => [s.id, s.sectionId]));
       const holdRows: HoldRow[] = (holds.data as DbHold[])
         .filter((h) => sectionOfSet.has(h.set_id))
@@ -404,6 +424,11 @@ export function createSupabaseApi(): Api {
           colorName: h.color_name,
           onVolumeKey: h.on_volume_key ?? undefined,
           photoPolygon: h.photo_polygon ?? undefined,
+          photoIndex: h.photo_id ? (photoIndex.get(h.photo_id) ?? 0) : undefined,
+          // photo는 세트 안 사진 순서(sort)
+          ...(h.photo_outlines?.length
+            ? { otherOutlines: h.photo_outlines.map((o) => ({ photoIndex: o.photo, polygon: o.polygon })) }
+            : {}),
         }));
       const problemRows = await toProblems(problems.data as unknown as DbProblem[]);
       const data: GymData = { gym: { slug: gym.slug, name: gym.name }, sets: setRows, holds: holdRows, problems: problemRows };
@@ -676,6 +701,31 @@ export function createSupabaseApi(): Api {
       const { data } = await sb.rpc('staff_problem_video_count', { p_problem: problemId });
       return (data as number | null) ?? 0;
     },
+
+    async uploadSetPhoto(blob, size, onProgress) {
+      const r = await photoSetCall<{ fileKey: string; putUrl: string; contentType: string }>({
+        action: 'upload',
+        bytes: blob.size,
+        width: size.width,
+        height: size.height,
+      });
+      if (!r.ok) return r;
+      try {
+        await xhrPut(r.value.putUrl, blob, (sent) => onProgress?.(sent / blob.size), new AbortController().signal);
+      } catch {
+        return {
+          ok: false,
+          reason: 'server',
+          message: '사진을 올리지 못했어요. 연결을 확인하고 다시 해 주세요',
+          errors: ['사진을 올리지 못했어요'],
+        };
+      }
+      return { ok: true, value: { fileKey: r.value.fileKey } };
+    },
+    photoSetSummary: (sectionKey) => photoSetCall({ action: 'summary', sectionKey }),
+    publishPhotoSet: (payload) => photoSetCall({ action: 'publish', payload }),
+    undoPhotoSet: (publishId) => photoSetCall({ action: 'undo', publishId }),
+    listSetPublishes: () => photoSetCall({ action: 'history' }),
 
     async getAdminAlerts() {
       // RLS: 관리자 + 비밀번호 세션만 읽힘. 그 밖에는 빈 목록
